@@ -48,14 +48,14 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
     final themeCtrl = context.watch<ThemeController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ตัวอย่างธีมร้านค้า (ลองสด)')),
+      appBar: AppBar(title: const Text('ตัวอย่างธีมร้านค้า')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           AppCard(
             color: c.correctBg,
             child: Text(
-              'หมายเหตุ: โหมด Lumina Daylight, Warm Paper และ Deep Focus ใช้งานฟรีได้ทันทีในหน้าโปรไฟล์และการตั้งค่า (หน้า 23)',
+              'หมายเหตุ: ธีมมาตรฐานทั้ง 3 รูปแบบ (Lumina Daylight, Warm Paper และ Deep Focus) สามารถเลือกใช้งานได้ฟรีในหน้าโปรไฟล์และการตั้งค่า',
               style: TextStyle(
                 color: c.correct,
                 fontWeight: FontWeight.w700,
@@ -65,7 +65,7 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
           ),
           const SizedBox(height: 14),
           const Text(
-            'เลือกแตะเพื่อทดลองแสดงผลสดทั้งหน้าจอ (WCAG 2.1 Verified)',
+            'แตะเพื่อทดลองแสดงผลตัวอย่างธีมทั้งหน้าจอ',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
@@ -103,7 +103,7 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
                             ),
                           ),
                           Text(
-                            selected ? 'กำลังแสดงตัวอย่างสด' : 'แตะเพื่อลองธีมนี้',
+                            selected ? 'กำลังแสดงตัวอย่าง' : 'แตะเพื่อดูตัวอย่าง',
                             style: TextStyle(color: c.mutedInk, fontSize: 12),
                           ),
                         ],

@@ -421,7 +421,7 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'คอลัมน์ CSV: term, meaningTh, ipa, pos, exampleEn, exampleTh · ระบบตรวจรหัส UTF-8 และคัดกรองคำซ้ำให้อัตโนมัติ',
+                                'รองรับไฟล์รหัส UTF-8 (คอลัมน์: term, meaningTh, ipa, pos, exampleEn, exampleTh) พร้อมตรวจสอบและคัดกรองคำซ้ำอัตโนมัติ',
                                 style: TextStyle(color: c.mutedInk, fontSize: 12),
                               ),
                               const SizedBox(height: 12),
@@ -517,7 +517,7 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                           AppCard(
                             color: c.warningBg,
                             child: Text(
-                              'คุณกำลังออฟไลน์ — การดึงข้อมูลจาก Dictionary API ปิดใช้งานชั่วคราว สามารถใช้แท็บ "พิมพ์เอง" หรือ "ชุด A1 ออฟไลน์" แทนได้ทันที',
+                              'ขณะนี้ไม่ได้เชื่อมต่ออินเทอร์เน็ต จึงไม่สามารถดึงข้อมูลจากพจนานุกรมออนไลน์ได้ชั่วคราว กรุณาใช้แท็บ "พิมพ์เอง" หรือ "ชุด A1" แทน',
                               style: TextStyle(
                                 color: c.warning,
                                 fontWeight: FontWeight.w700,
@@ -537,7 +537,7 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                           FilledButton.icon(
                             onPressed: _busy ? null : _fetchFromDictionaryApi,
                             icon: const Icon(Icons.cloud_download_outlined),
-                            label: const Text('ดึงข้อมูลจาก Dictionary API'),
+                            label: const Text('ดึงข้อมูลจากพจนานุกรมออนไลน์'),
                           ),
                           if (_apiStatus != null) ...[
                             const SizedBox(height: 10),
@@ -615,7 +615,7 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                                             ),
                                           ),
                                           Text(
-                                            '${p.words.length} คำ · ออฟไลน์ 100% พร้อมประโยคเรียงคำ',
+                                            '${p.words.length} คำ · ใช้งานออฟไลน์ พร้อมประโยคตัวอย่าง',
                                             style: TextStyle(
                                               color: c.mutedInk,
                                               fontSize: 12,

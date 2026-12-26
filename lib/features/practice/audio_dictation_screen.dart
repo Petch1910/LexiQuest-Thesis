@@ -382,8 +382,8 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
                 color: _isCorrect == true ? c.correctBg : c.errorBg,
                 child: Text(
                   _isCorrect == true
-                      ? 'สะกดถูกต้อง 100%! (${word.term})'
-                      : 'คำที่ถูกต้องคือ "${word.term}" (สีเหลือง = ตกหล่น, สีแดง = ผิด/เกิน)',
+                      ? 'สะกดคำถูกต้อง (${word.term})'
+                      : 'คำที่ถูกต้องคือ "${word.term}" (สีเหลือง: ตัวอักษรตกหล่น · สีแดง: สะกดผิดหรือเกิน)',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: _isCorrect == true ? c.correct : c.error,

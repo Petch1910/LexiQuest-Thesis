@@ -198,7 +198,7 @@ class CategoriesScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text('ลบหมวดหมู่ "${cat.name}"?'),
         content: Text(
-          'คำศัพท์ทั้งหมด $wordCount คำในหมวดหมู่นี้จะถูกย้ายไปยังสถานะลบ (Tombstone) ยืนยันหรือไม่?',
+          'คำศัพท์ทั้งหมด $wordCount คำในหมวดหมู่นี้จะถูกลบออกจากคลังด้วย คุณต้องการยืนยันการลบหรือไม่?',
         ),
         actions: [
           TextButton(
@@ -228,7 +228,7 @@ class CategoriesScreen extends StatelessWidget {
             words.where((w) => !pendingDeleted.contains(w.id)).toList();
         return Scaffold(
       appBar: AppBar(
-        title: const Text('คลังคำศัพท์ & หมวดหมู่'),
+        title: const Text('คลังคำศัพท์และหมวดหมู่'),
         actions: [
           IconButton(
             tooltip: 'เพิ่มคำศัพท์ (4 วิธี)',
@@ -269,7 +269,7 @@ class CategoriesScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'ดูคำศัพท์ทั้งหมด & ค้นหา',
+                        'ดูคำศัพท์ทั้งหมดและค้นหา',
                         style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                       Text(

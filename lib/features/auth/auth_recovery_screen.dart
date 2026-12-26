@@ -157,7 +157,7 @@ class _AuthRecoveryScreenState extends State<AuthRecoveryScreen>
       setState(() {
         _isError = false;
         _statusMsg =
-            'ไม่พบแอปอีเมลบนเครื่อง คุณสามารถเปิด Gmail หรือเว็บเมลผ่านเบราว์เซอร์เพื่อแตะลิงก์ได้ทันที';
+            'ไม่พบแอปพลิเคชันอีเมลบนอุปกรณ์นี้ คุณสามารถเปิดอีเมลผ่านเว็บเบราว์เซอร์เพื่อแตะลิงก์ยืนยันได้';
       });
     }
   }
@@ -169,7 +169,7 @@ class _AuthRecoveryScreenState extends State<AuthRecoveryScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ยืนยันอีเมล & กู้รหัสผ่าน'),
+        title: const Text('ยืนยันอีเมลและกู้คืนรหัสผ่าน'),
         bottom: TabBar(
           controller: _tabs,
           tabs: const [
@@ -190,7 +190,7 @@ class _AuthRecoveryScreenState extends State<AuthRecoveryScreen>
                 const Center(child: LexiMascot(size: 68)),
                 const SizedBox(height: 12),
                 Text(
-                  'ยืนยันอีเมลผ่าน Firebase Action Link',
+                  'ยืนยันตัวตนผ่านลิงก์ทางอีเมล',
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
@@ -226,7 +226,7 @@ class _AuthRecoveryScreenState extends State<AuthRecoveryScreen>
                   label: Text(
                     _checking
                         ? 'กำลังตรวจสอบกับเซิร์ฟเวอร์...'
-                        : 'ฉันแตะลิงก์แล้ว • ตรวจสอบสถานะ',
+                        : 'ฉันยืนยันอีเมลแล้ว • ตรวจสอบสถานะ',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -246,7 +246,7 @@ class _AuthRecoveryScreenState extends State<AuthRecoveryScreen>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'หมายเหตุ: หากเปิดลิงก์จากเครื่องอื่นหรือเว็บเบราว์เซอร์ ให้กลับมาแตะปุ่ม "ตรวจสอบสถานะ" เพื่อรีโหลดสิทธิ์ทันที',
+                  'หมายเหตุ: หากเปิดลิงก์ยืนยันจากอุปกรณ์อื่นหรือเว็บเบราว์เซอร์ กรุณากลับมาแตะปุ่มด้านบนเพื่อตรวจสอบสถานะอีกครั้ง',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: c.mutedInk, fontSize: 12),
                 ),

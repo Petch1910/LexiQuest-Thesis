@@ -254,8 +254,8 @@ class UnifiedHomeScreen extends StatelessWidget {
                     ),
                     child: Text(
                       dueWords.isNotEmpty
-                          ? '✨ ช่วงเวลาทอง FSRS · ถึงรอบ ${dueWords.length} คำ'
-                          : '✨ ทบทวนเสริมความจำระยะยาว',
+                          ? 'ช่วงเวลาที่เหมาะสมสำหรับการทบทวน · ถึงรอบ ${dueWords.length} คำ'
+                          : 'ทบทวนเพื่อเสริมสร้างความจำระยะยาว',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -277,7 +277,7 @@ class UnifiedHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'ทวนก่อนลืม ใช้เวลา ~$estMinutes นาที · รับ +${reviewBatch.length * 10} แต้ม',
+                  'ทบทวนก่อนลืม ใช้เวลาประมาณ $estMinutes นาที · รับเพิ่ม ${reviewBatch.length * 10} คะแนน',
                   style: const TextStyle(
                     color: Color(0xFFCBD5E1),
                     fontSize: 12,
@@ -293,7 +293,7 @@ class UnifiedHomeScreen extends StatelessWidget {
                   onPressed: () => _startQuickReview(context, reviewBatch),
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: Text(
-                    'เริ่มทบทวนด่วน ~$estMinutes นาที (${reviewBatch.length} คำ) →',
+                    'เริ่มทบทวนวันนี้ (${reviewBatch.length} คำ · ประมาณ $estMinutes นาที)',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -423,8 +423,8 @@ class UnifiedHomeScreen extends StatelessWidget {
                 icon: Icons.sports_esports_outlined,
                 title: 'คลังแบบฝึกหัด',
                 subtitle: wrongCount > 0
-                    ? '6 โหมด · ซ่อม $wrongCount คำ'
-                    : '6 โหมด · Pre/Post-test',
+                    ? '6 โหมดฝึก · ซ่อม $wrongCount คำ'
+                    : '6 โหมดฝึก · แบบทดสอบ',
                 onTap: () => onSwitchTab(2),
               ),
               _BentoCard(

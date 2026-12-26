@@ -72,7 +72,7 @@ void main() {
 
     expect(find.text('ยืนยันอีเมล'), findsOneWidget);
     expect(find.text('รีเซ็ตรหัสผ่าน'), findsOneWidget);
-    expect(find.text('ฉันแตะลิงก์แล้ว • ตรวจสอบสถานะ'), findsOneWidget);
+    expect(find.text('ฉันยืนยันอีเมลแล้ว • ตรวจสอบสถานะ'), findsOneWidget);
   });
 
   testWidgets('Screen 08 VocabList supports top search empty state & long-press bulk select',
@@ -154,7 +154,7 @@ void main() {
     expect(find.text('ชุด Lexi'), findsOneWidget);
     expect(find.text('ตัวช่วย'), findsOneWidget);
     expect(find.text('เกียรติยศ ⭐'), findsOneWidget);
-    expect(find.textContaining('ต้องเชื่อมต่ออินเทอร์เน็ต'), findsOneWidget);
+    expect(find.textContaining('กรุณาเชื่อมต่ออินเทอร์เน็ต'), findsOneWidget);
 
     // Buy buttons must be disabled offline
     final buttons = tester.widgetList<FilledButton>(find.byType(FilledButton));

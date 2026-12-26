@@ -81,26 +81,26 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
 
         final badges = [
           (
-            title: 'ก้าวแรก FSRS',
-            desc: 'มีคำศัพท์ในคลัง ≥ 10 คำ',
+            title: 'ก้าวแรกสู่การเรียนรู้',
+            desc: 'สะสมคำศัพท์ในคลังอย่างน้อย 10 คำ',
             unlocked: widget.words.length >= 10,
             icon: Icons.auto_awesome_rounded,
           ),
           (
-            title: 'วินัยสตรีค 7 วัน',
-            desc: 'ฝึกต่อเนื่องครบ 7 วัน',
+            title: 'ความสม่ำเสมอ 7 วัน',
+            desc: 'ฝึกทบทวนต่อเนื่องครบ 7 วัน',
             unlocked: liveProfile.streakDays >= 7,
             icon: Icons.local_fire_department_rounded,
           ),
           (
-            title: 'ผู้พิชิต L5',
-            desc: 'จำคำศัพท์ระดับ L5 ≥ 5 คำ',
+            title: 'ผู้พิชิตความจำระยะยาว',
+            desc: 'จำคำศัพท์ระดับ 5 ได้อย่างน้อย 5 คำ',
             unlocked: masteredL5 >= 5,
             icon: Icons.psychology_rounded,
           ),
           (
-            title: 'นักสะสมคลังคำ',
-            desc: 'สะสมคำศัพท์ครบ 50 คำ',
+            title: 'นักสะสมคลังคำศัพท์',
+            desc: 'สะสมคำศัพท์ในคลังครบ 50 คำ',
             unlocked: widget.words.length >= 50,
             icon: Icons.workspace_premium_rounded,
           ),

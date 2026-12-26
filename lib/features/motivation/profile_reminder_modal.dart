@@ -117,7 +117,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
             (updatedConsent.guardianRelation?.isEmpty ?? true) ||
             (updatedConsent.guardianContact?.isEmpty ?? true))) {
       setState(() => _statusNote =
-          'ผู้เยาว์อายุต่ำกว่า 20 ปี ต้องกรอกข้อมูลและยืนยันจากผู้ปกครองตาม พ.ร.บ. PDPA มาตรา 20');
+          'สำหรับผู้ที่มีอายุต่ำกว่า 20 ปี กรุณากรอกข้อมูลและยืนยันความยินยอมจากผู้ปกครองตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล มาตรา 20');
       return;
     }
 
@@ -164,7 +164,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
       builder: (ctx) => AlertDialog(
         title: const Text('ยืนยันลบบัญชีถาวร (สิทธิ์ PDPA)'),
         content: const Text(
-          'การลบนี้จะลบข้อมูลคำศัพท์ ประวัติ FSRS คะแนน และบัญชีผู้ใช้ของคุณอย่างถาวร ไม่สามารถกู้คืนได้ ยืนยันหรือไม่?',
+          'การดำเนินการนี้จะลบข้อมูลคำศัพท์ ประวัติการทบทวน คะแนน และบัญชีผู้ใช้ของคุณอย่างถาวรโดยไม่สามารถกู้คืนได้ คุณต้องการยืนยันหรือไม่?',
         ),
         actions: [
           TextButton(
@@ -244,7 +244,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'แก้โปรไฟล์ แจ้งเตือน & สิทธิ์ PDPA',
+              'แก้ไขโปรไฟล์ การแจ้งเตือน และสิทธิ์ PDPA',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -278,7 +278,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ยืนยันผู้ปกครอง (อายุ < 20 ปี · PDPA มาตรา 20)',
+                      'ข้อมูลความยินยอมของผู้ปกครอง (สำหรับผู้ที่มีอายุต่ำกว่า 20 ปี)',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: c.warning,
@@ -313,7 +313,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
                           setState(() => _guardianVerified = v ?? false),
                       controlAffinity: ListTileControlAffinity.leading,
                       title: const Text(
-                        'ผู้ปกครองรับทราบและยินยอมตาม พ.ร.บ. PDPA',
+                        'ผู้ปกครองรับทราบและให้ความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล',
                         style: TextStyle(fontSize: 12),
                       ),
                     ),
@@ -383,7 +383,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'เปิดช่วงงดรบกวน (Quiet Hours 22:00–07:00)',
+                'เปิดใช้งานช่วงเวลางดรบกวน (22:00–07:00 น.)',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
               ),
               value: _quietHoursEnabled,
@@ -402,7 +402,7 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
               ),
               onPressed: _deleteAccountPermanent,
               icon: const Icon(Icons.delete_forever_outlined),
-              label: const Text('ลบบัญชีถาวรและถอนความยินยอม (PDPA)'),
+              label: const Text('ถอนความยินยอมและลบบัญชีถาวร (PDPA)'),
             ),
           ],
         ),

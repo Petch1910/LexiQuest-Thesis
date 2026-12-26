@@ -61,13 +61,13 @@ class AnalyticsScreen extends StatelessWidget {
     });
 
     final coachTip = totalLogs == 0
-        ? 'เริ่มทบทวนรอบแรกวันนี้เพียง 3 นาที เพื่อให้ระบบ FSRS คำนวณช่วงเวลาทองส่วนตัวให้คุณ!'
+        ? 'เริ่มทบทวนรอบแรกวันนี้เพียง 3 นาที เพื่อให้ระบบ FSRS คำนวณช่วงเวลาทบทวนที่เหมาะสมสำหรับคุณ'
         : accuracyPct >= 85
-            ? 'ความแม่นยำสูงถึง $accuracyPct%! ลองท้าทายโหมดสะกดคำหรือเรียงประโยคเพื่อดันคำศัพท์สู่ L5 ถาวร'
+            ? 'ความแม่นยำสูงถึง $accuracyPct% แนะนำให้ฝึกโหมดสะกดคำหรือเรียงประโยคเพิ่มเติม เพื่อพัฒนาคำศัพท์สู่ระดับความจำระยะยาว (ระดับ 5)'
             : 'ความแม่นยำอยู่ที่ $accuracyPct% แนะนำเข้าคลินิกซ่อมคำผิดก่อนทบทวนรอบถัดไป จะช่วยลดการลืมได้เร็วขึ้น';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('สถิติ 28 วัน & โค้ชความจำ')),
+      appBar: AppBar(title: const Text('สถิติการเรียนรู้ 28 วัน และคำแนะนำ')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -77,7 +77,7 @@ class AnalyticsScreen extends StatelessWidget {
               _KpiTile(label: 'ความแม่นยำ', value: '$accuracyPct%', color: c.correct),
               const SizedBox(width: 8),
               _KpiTile(
-                label: 'จำได้ (L4–L5)',
+                label: 'จำแม่นยำ (ระดับ 4–5)',
                 value: '$masteredCount คำ',
                 color: c.primary,
               ),
@@ -128,7 +128,7 @@ class AnalyticsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'การกระจายความจำ 5 ระดับ FSRS (×4 = เกจ 20 ช่อง)',
+                  'สัดส่วนคำศัพท์ตามระดับความจำ 5 ระดับ (FSRS)',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
                 const SizedBox(height: 14),

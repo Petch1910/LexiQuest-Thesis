@@ -102,7 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          'เลือกเป้าหมาย ชุดคำศัพท์ A1 และเวลาเตือนในหน้าเดียว',
+                          'กำหนดเป้าหมายรายวัน ชุดคำศัพท์เริ่มต้น และเวลาแจ้งเตือน',
                           style: TextStyle(color: c.mutedInk, fontSize: 12),
                         ),
                       ],
@@ -130,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '2. เลือกชุดคำศัพท์เริ่มต้น (A1 ออฟไลน์)',
+                      '2. เลือกชุดคำศัพท์เริ่มต้น (ระดับ A1 ใช้งานออฟไลน์)',
                       style:
                           TextStyle(fontWeight: FontWeight.w700, color: c.ink),
                     ),
@@ -203,7 +203,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            'รองรับช่วงงดรบกวนอัตโนมัติ 22:00–07:00',
+                            'เปิดใช้งานช่วงเวลางดรบกวนอัตโนมัติ 22:00–07:00 น.',
                             style: TextStyle(color: c.mutedInk, fontSize: 12),
                           ),
                         ],
@@ -224,7 +224,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       )
                     : Text(
                         _selectedPacks.isEmpty
-                            ? 'เริ่มต้นด้วยคลังคำว่าง (ไปหน้าเริ่มต้น)'
+                            ? 'เริ่มต้นด้วยคลังคำศัพท์ว่าง'
                             : 'เริ่มใช้งานทันที (โหลด $_totalSelectedWords คำ)',
                       ),
               ),

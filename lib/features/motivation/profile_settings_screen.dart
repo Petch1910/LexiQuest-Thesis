@@ -65,7 +65,7 @@ class ProfileSettingsScreen extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('ออกจากระบบเลย'),
+              child: const Text('ยืนยันออกจากระบบ'),
             ),
           ],
         ),
@@ -207,12 +207,12 @@ class ProfileSettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'บรรยากาศหน้าจอฟรี (3 โหมดมาตรฐาน)',
+                  'รูปแบบธีมมาตรฐาน (ใช้งานฟรี)',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Deep Focus จะลดแอนิเมชันอัตโนมัติเพื่อช่วยคงสมาธิ',
+                  'โหมด Deep Focus จะลดภาพเคลื่อนไหวอัตโนมัติเพื่อช่วยให้มีสมาธิมากขึ้น',
                   style: TextStyle(color: c.mutedInk, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
@@ -277,7 +277,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.palette_outlined, size: 18),
-                  label: const Text('ลองดู 3 ธีมร้านค้า (Aurora / Sakura / Matcha)'),
+                  label: const Text('ทดลองดูตัวอย่างธีมร้านค้าทั้ง 3 รูปแบบ'),
                 ),
               ],
             ),
@@ -295,7 +295,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'แก้โปรไฟล์ เสียงอ่าน เวลาเตือน & ช่วงงดรบกวน (22:00–07:00)',
+                    'แก้ไขโปรไฟล์ สำเนียงเสียง และเวลาแจ้งเตือน',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -375,7 +375,7 @@ class ProfileSettingsScreen extends StatelessWidget {
               profile: profile,
             ),
             icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-            label: const Text('ลบบัญชีถาวร / ถอนความยินยอม PDPA'),
+            label: const Text('ถอนความยินยอมและลบบัญชีถาวร (PDPA)'),
           ),
         ],
       ),

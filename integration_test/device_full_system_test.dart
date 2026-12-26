@@ -293,7 +293,7 @@ void main() {
     );
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text('แก้โปรไฟล์ แจ้งเตือน & สิทธิ์ PDPA'), findsOneWidget);
+    expect(find.text('แก้ไขโปรไฟล์ การแจ้งเตือน และสิทธิ์ PDPA'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: '24_profile_reminder_modal');
 
     await speech.stopSpeaking();

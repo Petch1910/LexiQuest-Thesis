@@ -498,7 +498,7 @@ const List<ShopItem> kShopCatalog = [
   ShopItem(
     id: 'theme_midnight_aurora',
     nameTh: 'ธีม Midnight Aurora',
-    descriptionTh: 'โหมดกลางคืนแสงเหนือ คมชัดสบายตา ผ่าน WCAG 2.1',
+    descriptionTh: 'โทนสีกลางคืนแสงเหนือ คมชัดและสบายตาตามมาตรฐานการมองเห็น',
     category: ShopCategory.theme,
     cost: 150,
     assetKey: 'midnight_aurora',
@@ -538,7 +538,7 @@ const List<ShopItem> kShopCatalog = [
   ShopItem(
     id: 'outfit_astronaut',
     nameTh: 'หมวกนักบินอวกาศ',
-    descriptionTh: 'น้อง Lexi พร้อมทะยานสู่คลังคำศัพท์ระดับจักรวาล',
+    descriptionTh: 'ชุดหมวกนักบินอวกาศสำหรับตกแต่งตัวละคร Lexi',
     category: ShopCategory.outfit,
     cost: 200,
     assetKey: 'astronaut',
@@ -553,7 +553,7 @@ const List<ShopItem> kShopCatalog = [
   ),
   ShopItem(
     id: 'booster_hint_pack',
-    nameTh: 'ตัวช่วยใบ้คำศัพท์ ×5',
+    nameTh: 'ตัวช่วยใบ้คำศัพท์ (5 ครั้ง)',
     descriptionTh: 'แสดงอักษรนำในโหมดสะกดคำและแบบทดสอบ',
     category: ShopCategory.booster,
     cost: 60,

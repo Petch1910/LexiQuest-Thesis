@@ -129,7 +129,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'แต้มใช้แลก (Spendable)',
+                            'คะแนนสำหรับแลกรางวัล',
                             style: TextStyle(color: c.mutedInk, fontSize: 11),
                           ),
                           Text(
@@ -150,7 +150,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'คะแนนวิจัยสะสม (ไม่ถูกหัก)',
+                            'คะแนนสะสมทั้งหมด (ไม่ถูกหัก)',
                             style: TextStyle(color: c.mutedInk, fontSize: 11),
                           ),
                           Text(
@@ -173,7 +173,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                   color: c.warningBg,
                   padding: const EdgeInsets.all(12),
                   child: Text(
-                    'ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อแลกรางวัล (ป้องกันการหักแต้มซ้ำข้ามเครื่อง)',
+                    'กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อแลกรางวัล เพื่อความถูกต้องของยอดคะแนน',
                     style: TextStyle(
                       color: c.warning,
                       fontWeight: FontWeight.w700,

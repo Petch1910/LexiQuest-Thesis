@@ -142,7 +142,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
       builder: (ctx) => AlertDialog(
         title: Text('ลบคำศัพท์ ${ids.length} คำ?'),
         content: const Text(
-          'ระบบจะรอ 6 วินาทีก่อนยืนยันลบ คุณสามารถกด "เลิกทำ" เพื่อกู้คืนประวัติ FSRS ได้ครบ 100%',
+          'ระบบจะรอ 6 วินาทีก่อนลบข้อมูลอย่างถาวร คุณสามารถกด "เลิกทำ" เพื่อกู้คืนคำศัพท์และประวัติการจำกลับมาได้ทันที',
         ),
         actions: [
           TextButton(
@@ -172,7 +172,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
           duration: const Duration(seconds: 6),
           content: Text('ลบ ${ids.length} คำแล้ว (กู้คืนได้ภายใน 6 วินาที)'),
           action: SnackBarAction(
-            label: 'เลิกทำ (Undo)',
+            label: 'เลิกทำ',
             onPressed: handle.undo,
           ),
         ),
@@ -262,7 +262,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('ต้องทวน FSRS'),
+                  label: const Text('ถึงรอบทบทวน'),
                   selected: _filter == _VocabFilter.due,
                   onSelected: (_) => setState(() => _filter = _VocabFilter.due),
                 ),
@@ -473,7 +473,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
                             ),
                           ),
                           const Text(
-                            'ลบแล้วกดเลิกทำได้ใน 6 วิ',
+                            'สามารถกดเลิกทำได้ภายใน 6 วินาที',
                             style: TextStyle(
                               color: Color(0xFFCBD5E1),
                               fontSize: 10,

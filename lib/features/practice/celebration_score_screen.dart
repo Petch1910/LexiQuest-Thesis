@@ -157,7 +157,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'คะแนน ${coord.correctCount}/${coord.total} · เวลา ${_fmtSec(elapsed)}\nผลสอบถูกแยกขาดจากคลัง FSRS และคลินิกซ่อมคำผิดตามระเบียบวิจัย',
+                          'คะแนน ${coord.correctCount}/${coord.total} · เวลา ${_fmtSec(elapsed)}\nผลคะแนนแบบทดสอบถูกบันทึกแยกจากประวัติการฝึกทบทวนตามระเบียบวิธีวิจัย',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: c.mutedInk, fontSize: 13),
                         ),
@@ -173,7 +173,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              '⭐ +1 สมบูรณ์แบบ!',
+                              'ยอดเยี่ยม! ตอบถูกครบทุกข้อ',
                               style: TextStyle(
                                 color: c.correct,
                                 fontWeight: FontWeight.w800,
@@ -219,7 +219,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                           ),
                           child: Text(
                             fasterBy != null
-                                ? 'สถิติใหม่ (PB)! ${_fmtSec(prevBest!)} → ${_fmtSec(elapsed)} · เร็วขึ้น $fasterBy วินาที!'
+                                ? 'ทำสถิติเวลาใหม่! ${_fmtSec(prevBest!)} → ${_fmtSec(elapsed)} (เร็วขึ้น $fasterBy วินาที)'
                                 : 'เวลาที่ใช้ในรอบนี้: ${_fmtSec(elapsed)}',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -253,7 +253,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                 OutlinedButton.icon(
                   onPressed: _share9x16Card,
                   icon: const Icon(Icons.share_rounded),
-                  label: const Text('แชร์การ์ดสรุปผล (9:16)'),
+                  label: const Text('แชร์ผลการฝึกฝน'),
                 ),
                 const SizedBox(height: 10),
               ],

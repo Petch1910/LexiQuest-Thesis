@@ -104,7 +104,7 @@ class ExamHubScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('ยืนยันเริ่มแบบทดสอบ Pre-test'),
         content: const Text(
-          'Pre-test ทำได้เพียง 1 ครั้งเท่านั้น เพื่อวัดระดับคำศัพท์ก่อนเริ่มฝึกจริง (ระบบจะไม่เฉลยคำตอบและไม่ปนข้อมูลกับคลัง FSRS/คลินิกซ่อมคำผิด) ยืนยันเริ่มเลยหรือไม่?',
+          'แบบทดสอบก่อนเรียน (Pre-test) สามารถทำได้เพียง 1 ครั้ง เพื่อวัดระดับความรู้คำศัพท์ก่อนเริ่มใช้งานจริง ระบบจะไม่เฉลยคำตอบและไม่นำคะแนนไปรวมกับประวัติการฝึกทบทวน คุณพร้อมเริ่มทำแบบทดสอบหรือไม่?',
         ),
         actions: [
           TextButton(
@@ -200,7 +200,7 @@ class ExamHubScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'แยกขาดจากระบบ FSRS และคลินิกซ่อมคำผิด 100% · Post-test ปลดล็อกเมื่อครบ 168 ชม. (Day 7) อิง Server Timestamp',
+                  'คะแนนส่วนนี้แยกอิสระจากระบบทบทวนคำศัพท์ · แบบทดสอบหลังเรียน (Post-test) จะปลดล็อกเมื่อครบ 7 วัน (168 ชั่วโมง) ตามเวลาจากระบบกลาง',
                   style: TextStyle(color: c.mutedInk, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
@@ -238,7 +238,7 @@ class ExamHubScreen extends StatelessWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Post-test ยังไม่ปลดล็อกตามเวลาเซิร์ฟเวอร์ (เหลือ ${rem.inHours} ชม.)',
+                                        'แบบทดสอบหลังเรียนยังไม่เปิดให้ทำ (เหลือเวลาอีก ${rem.inHours} ชั่วโมง)',
                                       ),
                                     ),
                                   );
@@ -255,7 +255,7 @@ class ExamHubScreen extends StatelessWidget {
                           postDone
                               ? 'Post-test แล้ว (${profile.postTestScore ?? 0})'
                               : !preDone
-                                  ? 'ล็อก (รอ Pre-test)'
+                                  ? 'รอทำแบบทดสอบก่อนเรียน'
                                   : postUnlocked
                                       ? 'เริ่ม Post-test'
                                       : 'ปลดล็อกอีก ${remaining.inHours} ชม.',
@@ -269,7 +269,7 @@ class ExamHubScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '6 โหมดฝึกปฏิบัติ (5 โหมดออฟไลน์ 100% + โหมดพูด)',
+            'โหมดฝึกปฏิบัติ 6 รูปแบบ',
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: c.ink,
@@ -288,37 +288,37 @@ class ExamHubScreen extends StatelessWidget {
               _ModeCard(
                 icon: Icons.style_rounded,
                 title: 'แฟลชการ์ด 3D',
-                subtitle: 'ปัดซ้าย/ขวา · FSRS',
+                subtitle: 'ทบทวนคำศัพท์ด้วยระบบ FSRS',
                 onTap: () => _launchMode(context, PracticeMode.flashcard),
               ),
               _ModeCard(
                 icon: Icons.quiz_outlined,
                 title: 'ทดสอบความหมาย',
-                subtitle: '4 ตัวเลือก · คอมโบ x1.5',
+                subtitle: 'เลือกความหมายจาก 4 ตัวเลือก',
                 onTap: () => _launchMode(context, PracticeMode.meaningQuiz),
               ),
               _ModeCard(
                 icon: Icons.hearing_rounded,
                 title: 'ฟังและสะกดคำ',
-                subtitle: 'Keycap · LCS Diff',
+                subtitle: 'ฟังเสียงและฝึกสะกดคำศัพท์',
                 onTap: () => _launchMode(context, PracticeMode.audioDictation),
               ),
               _ModeCard(
                 icon: Icons.grid_view_rounded,
                 title: 'จับคู่ 3 หัวใจ',
-                subtitle: 'Instant Match · จับเวลา',
+                subtitle: 'จับคู่คำศัพท์ภาษาอังกฤษกับไทย',
                 onTap: () => _launchMode(context, PracticeMode.matchingPairs),
               ),
               _ModeCard(
                 icon: Icons.mic_rounded,
                 title: 'ฝึกพูดออกเสียง',
-                subtitle: 'Word-Level STT',
+                subtitle: 'ฝึกออกเสียงผ่านไมโครโฟน',
                 onTap: () => _launchMode(context, PracticeMode.speakPractice),
               ),
               _ModeCard(
                 icon: Icons.view_carousel_outlined,
                 title: 'เรียงประโยค A1',
-                subtitle: 'ออฟไลน์ 100% · POS',
+                subtitle: 'เรียงคำศัพท์ให้เป็นประโยคสมบูรณ์',
                 onTap: () => _launchMode(context, PracticeMode.sentenceBuilder),
               ),
             ],

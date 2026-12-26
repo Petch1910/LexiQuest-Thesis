@@ -187,8 +187,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: const InputDecoration(
                     labelText: 'อายุ (ปี)',
-                    helperText: 'ตาม พ.ร.บ. PDPA มาตรา 20 ผู้มีอายุต่ำกว่า 20 ปี ต้องได้รับความยินยอมจากผู้ปกครอง',
-                    helperMaxLines: 2,
+                    helperText:
+                        'หากผู้สมัครมีอายุต่ำกว่า 20 ปี จำเป็นต้องระบุข้อมูลและได้รับความยินยอมจากผู้ปกครองตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) มาตรา 20',
+                    helperMaxLines: 3,
                     prefixIcon: Icon(Icons.cake_outlined),
                   ),
                   validator: (v) {
@@ -220,7 +221,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'อนุญาตให้เก็บข้อมูลสถิติการฝึกคำศัพท์เพื่อการเรียนรู้และงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีถาวรได้ทุกเมื่อในหน้าตั้งค่า',
+                            'ข้าพเจ้ายินยอมให้จัดเก็บข้อมูลสถิติการเรียนรู้เพื่อใช้ในการฝึกทบทวนและงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีได้ตลอดเวลาในหน้าตั้งค่า',
                             style: TextStyle(color: c.mutedInk, fontSize: 12),
                           ),
                         ),
@@ -252,7 +253,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'ส่วนยืนยันความยินยอมผู้ปกครอง (อายุ < 20 ปี · PDPA มาตรา 20)',
+                                'ข้อมูลความยินยอมของผู้ปกครอง (สำหรับผู้ที่มีอายุต่ำกว่า 20 ปี)',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   color: c.warning,
@@ -294,7 +295,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               setState(() => _guardianVerified = v ?? false),
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(
-                            'ข้าพเจ้าในฐานะผู้ปกครอง รับทราบและยินยอมให้ผู้เยาว์ใช้งานและบันทึกข้อมูลวิจัย',
+                            'ข้าพเจ้าในฐานะผู้ปกครอง รับทราบและให้ความยินยอมแก่ผู้เยาว์ในการใช้งานแอปพลิเคชันและจัดเก็บข้อมูลเพื่อการวิจัย',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

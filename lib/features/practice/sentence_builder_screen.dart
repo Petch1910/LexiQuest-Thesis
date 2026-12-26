@@ -123,7 +123,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
       isAssessment: coord.isAssessment,
       child: Scaffold(
       appBar: AppBar(
-        title: Text('เรียงประโยคออฟไลน์ (${coord.currentIndex + 1}/${coord.total})'),
+        title: Text('ฝึกเรียงประโยค (${coord.currentIndex + 1}/${coord.total})'),
         actions: [
           TextButton(
             onPressed: _isCorrect != null || _placed.isEmpty
@@ -174,7 +174,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                 child: _placed.isEmpty
                     ? Center(
                         child: Text(
-                          'แตะชิปคำด้านล่างเพื่อเรียงเป็นประโยคที่ถูกต้อง',
+                          'แตะเลือกคำศัพท์ด้านล่างเพื่อเรียงให้เป็นประโยคที่ถูกต้อง',
                           style: TextStyle(color: c.mutedInk, fontSize: 13),
                         ),
                       )

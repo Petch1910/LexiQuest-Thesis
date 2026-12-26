@@ -166,8 +166,8 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
                   children: [
                     Text(
                       _sttUnavailable
-                          ? 'ไม่พบสิทธิ์ไมโครโฟนหรือ Offline Speech Pack บนเครื่อง'
-                          : 'คุณกำลังออฟไลน์ — หากเครื่องไม่มี Offline English Speech Pack อาจตรวจเสียงไม่ได้',
+                          ? 'ไม่พบสิทธิ์การใช้งานไมโครโฟนหรือชุดข้อมูลรู้จำเสียงภาษาอังกฤษบนอุปกรณ์'
+                          : 'ขณะนี้ไม่ได้เชื่อมต่ออินเทอร์เน็ต หากอุปกรณ์ไม่มีชุดข้อมูลรู้จำเสียงแบบออฟไลน์ ระบบอาจไม่สามารถตรวจเสียงพูดได้',
                       style: TextStyle(
                         color: c.warning,
                         fontWeight: FontWeight.w700,
@@ -177,7 +177,7 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
                     const SizedBox(height: 8),
                     FilledButton.tonal(
                       onPressed: _switchToDictation,
-                      child: const Text('สลับไปโหมดสะกดคำ (ออฟไลน์ 100%) ทันที'),
+                      child: const Text('สลับไปโหมดสะกดคำ (ใช้งานออฟไลน์)'),
                     ),
                     if (_sttUnavailable) ...[
                       const SizedBox(height: 6),
@@ -191,7 +191,7 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'เปิดหน้า Settings > Apps > LexiQuest > Permissions เพื่ออนุญาตไมโครโฟน',
+                                  'กรุณาไปที่ การตั้งค่าของเครื่อง → แอป → LexiQuest → การอนุญาต เพื่อเปิดสิทธิ์ไมโครโฟน',
                                 ),
                               ),
                             );
@@ -282,7 +282,7 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
             const SizedBox(height: 8),
             Text(
               speech.isListening
-                  ? 'กำลังฟัง... พูดคำว่า "${word.term}" (หยุดอัตโนมัติใน 3 วิ)'
+                  ? 'กำลังรับฟังเสียง... กรุณาออกเสียงคำว่า "${word.term}"'
                   : 'แตะไมโครโฟนเพื่อเริ่มพูด',
               textAlign: TextAlign.center,
               style: TextStyle(color: c.mutedInk, fontSize: 12),
@@ -330,7 +330,7 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
             OutlinedButton.icon(
               onPressed: _switchToDictation,
               icon: const Icon(Icons.keyboard_alt_outlined),
-              label: const Text('อยู่ห้องเงียบ? สลับไปโหมดสะกดคำทันที'),
+              label: const Text('ไม่สะดวกใช้เสียง? สลับไปโหมดสะกดคำ'),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
