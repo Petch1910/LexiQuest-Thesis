@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vocab_learning_app/core/theme/app_theme.dart';
+import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
+import 'package:vocab_learning_app/data/firestore_service.dart';
+import 'package:vocab_learning_app/data/models.dart';
+import 'package:vocab_learning_app/data/sync_controller.dart';
+import 'package:vocab_learning_app/features/motivation/theme_preview_screen.dart';
+
+/// Screen 21: Reward Shop (5 Filters incl. เกียรติยศ, Dual-Currency, Online-Only Atomic Tx)
+class RewardShopScreen extends StatefulWidget {
+  const RewardShopScreen({
+    super.key,
+    required this.uid,
+    required this.profile,
+  });
+
+  final String uid;
+  final UserProfile profile;
+
+  @override
+  State<RewardShopScreen> createState() => _RewardShopScreenState();
+}
+
+class _RewardShopScreenState extends State<RewardShopScreen> {
+  ShopCategory? _filter; // null = All (ทั้งหมด)
+  String? _busyItemId;
+
+  Future<void> _buy(ShopItem item, bool isOnline) async {
+    setState(() => _busyItemId = item.id);
+    try {
+      await context.read<FirestoreService>().purchaseShopItemAtomic(
+            widget.uid,
+            item,
+            isOnline: isOnline,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('แลก "${item.nameTh}" สำเร็จ!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceFirst('Bad state: ', '')),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _equip(ShopItem item) async {
+    final fs = context.read<FirestoreService>();
+    if (item.category == ShopCategory.theme) {
+      await context.read<ThemeController>().setTheme(item.assetKey);
+      await fs.updateProfileFields(widget.uid, {'activeThemeId': item.assetKey});
+    } else if (item.category == ShopCategory.outfit) {
+      await fs.updateProfileFields(
+        widget.uid,
+        {'equippedLexiOutfit': item.assetKey},
+      );
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ใช้งาน "${item.nameTh}" แล้ว')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.lexi;
+    final fs = context.read<FirestoreService>();
+    final isOnline = context.watch<SyncController>().isOnline;
+    final activeTheme = context.watch<ThemeController>().activeThemeId;
+
+    final filteredItems = _filter == null
+        ? kShopCatalog
+        : kShopCatalog.where((i) => i.category == _filter).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ร้านค้ารางวัล'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ThemePreviewScreen(
+                  uid: widget.uid,
+                  profile: widget.profile,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.palette_outlined, size: 18),
+            label: const Text('ลองธีมสด'),
+          ),
+        ],
+      ),
+      body: StreamBuilder<Set<String>>(
+        stream: fs.watchInventoryIds(widget.uid),
+        builder: (_, invSnap) {
+          final owned = invSnap.data ?? const <String>{};
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Dual-Currency Banner (Spendable vs Immutable Research Cumulative Score)
+              AppCard(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'แต้มใช้แลก (Spendable)',
+                            style: TextStyle(color: c.mutedInk, fontSize: 11),
+                          ),
+                          Text(
+                            '${widget.profile.spendablePoints} แต้ม',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: c.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(width: 1, height: 34, color: c.border),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'คะแนนวิจัยสะสม (ไม่ถูกหัก)',
+                            style: TextStyle(color: c.mutedInk, fontSize: 11),
+                          ),
+                          Text(
+                            '${widget.profile.cumulativeScore} คะแนน',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: c.correct,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!isOnline) ...[
+                const SizedBox(height: 10),
+                AppCard(
+                  color: c.warningBg,
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อแลกรางวัล (ป้องกันการหักแต้มซ้ำข้ามเครื่อง)',
+                    style: TextStyle(
+                      color: c.warning,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              // All 5 filters including เกียรติยศ
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('ทั้งหมด'),
+                      selected: _filter == null,
+                      onSelected: (_) => setState(() => _filter = null),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('ธีม'),
+                      selected: _filter == ShopCategory.theme,
+                      onSelected: (_) =>
+                          setState(() => _filter = ShopCategory.theme),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('ชุด Lexi'),
+                      selected: _filter == ShopCategory.outfit,
+                      onSelected: (_) =>
+                          setState(() => _filter = ShopCategory.outfit),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('ตัวช่วย'),
+                      selected: _filter == ShopCategory.booster,
+                      onSelected: (_) =>
+                          setState(() => _filter = ShopCategory.booster),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('เกียรติยศ ⭐'),
+                      selected: _filter == ShopCategory.honor,
+                      onSelected: (_) =>
+                          setState(() => _filter = ShopCategory.honor),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...filteredItems.map((item) {
+                final isBooster = item.category == ShopCategory.booster;
+                final isOwned = owned.contains(item.id) && !isBooster;
+                final boosterStock = item.assetKey == 'streak_shield'
+                    ? widget.profile.streakShieldCount
+                    : (item.assetKey == 'hint_pack'
+                        ? widget.profile.hintCount
+                        : 0);
+                final isEquipped =
+                    (item.category == ShopCategory.theme &&
+                        activeTheme == item.assetKey) ||
+                    (item.category == ShopCategory.outfit &&
+                        widget.profile.equippedLexiOutfit == item.assetKey);
+                final canAfford = widget.profile.spendablePoints >= item.cost;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AppCard(
+                    child: Row(
+                      children: [
+                        if (item.category == ShopCategory.outfit)
+                          LexiMascot(outfit: item.assetKey, size: 46)
+                        else
+                          CircleAvatar(
+                            backgroundColor: c.primary.withValues(alpha: 0.14),
+                            foregroundColor: c.primary,
+                            child: Icon(switch (item.category) {
+                              ShopCategory.theme => Icons.palette_rounded,
+                              ShopCategory.outfit => Icons.checkroom_rounded,
+                              ShopCategory.booster => Icons.bolt_rounded,
+                              ShopCategory.honor => Icons.star_rounded,
+                            }),
+                          ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isBooster && boosterStock > 0
+                                    ? '${item.nameTh} (มี $boosterStock)'
+                                    : item.nameTh,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                item.descriptionTh,
+                                style: TextStyle(
+                                  color: c.mutedInk,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (isOwned)
+                          OutlinedButton(
+                            onPressed: isEquipped ||
+                                    (item.category != ShopCategory.theme &&
+                                        item.category != ShopCategory.outfit)
+                                ? null
+                                : () => _equip(item),
+                            child: Text(
+                              isEquipped
+                                  ? 'ใช้งานอยู่'
+                                  : (item.category == ShopCategory.theme ||
+                                          item.category == ShopCategory.outfit)
+                                      ? 'สวมใส่'
+                                      : 'มีแล้ว ✓',
+                            ),
+                          )
+                        else
+                          FilledButton(
+                            onPressed: (isOnline &&
+                                    canAfford &&
+                                    _busyItemId == null)
+                                ? () => _buy(item, isOnline)
+                                : null,
+                            child: Text('${item.cost} แต้ม'),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

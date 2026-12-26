@@ -1,0 +1,297 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vocab_learning_app/core/theme/app_theme.dart';
+import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
+import 'package:vocab_learning_app/data/firestore_service.dart';
+import 'package:vocab_learning_app/data/models.dart';
+
+/// Screen 20: Daily Quests (Idempotent Claim) + Level/XP + 4 Honor Badges
+class QuestsBadgesScreen extends StatefulWidget {
+  const QuestsBadgesScreen({
+    super.key,
+    required this.uid,
+    required this.profile,
+    required this.words,
+  });
+
+  final String uid;
+  final UserProfile profile;
+  final List<VocabCard> words;
+
+  @override
+  State<QuestsBadgesScreen> createState() => _QuestsBadgesScreenState();
+}
+
+class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
+  final Set<String> _claiming = {};
+
+  Future<void> _claim(
+    QuestDay quest, {
+    required String questId,
+    required int rewardPts,
+    required int rewardXp,
+  }) async {
+    if (_claiming.contains(questId)) return;
+    setState(() => _claiming.add(questId));
+    try {
+      final ok = await context.read<FirestoreService>().claimQuestRewardAtomic(
+            widget.uid,
+            dateKey: quest.dateKey,
+            questId: questId,
+            rewardPoints: rewardPts,
+            rewardXp: rewardXp,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ok
+                  ? 'รับรางวัล +$rewardPts แต้ม และ +$rewardXp XP แล้ว!'
+                  : 'คุณรับรางวัลภารกิจนี้ไปแล้ววันนี้',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _claiming.remove(questId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.lexi;
+    final fs = context.read<FirestoreService>();
+    final xpInLevel = widget.profile.xp % 100;
+    final masteredL5 = widget.words.where((w) => w.memoryLevel == 5).length;
+
+    final badges = [
+      (
+        title: 'ก้าวแรก FSRS',
+        desc: 'มีคำศัพท์ในคลัง ≥ 10 คำ',
+        unlocked: widget.words.length >= 10,
+        icon: Icons.auto_awesome_rounded,
+      ),
+      (
+        title: 'วินัยสตรีค 7 วัน',
+        desc: 'ฝึกต่อเนื่องครบ 7 วัน',
+        unlocked: widget.profile.streakDays >= 7,
+        icon: Icons.local_fire_department_rounded,
+      ),
+      (
+        title: 'ผู้พิชิต L5',
+        desc: 'จำคำศัพท์ระดับ L5 ≥ 5 คำ',
+        unlocked: masteredL5 >= 5,
+        icon: Icons.psychology_rounded,
+      ),
+      (
+        title: 'นักสะสมคลังคำ',
+        desc: 'สะสมคำศัพท์ครบ 50 คำ',
+        unlocked: widget.words.length >= 50,
+        icon: Icons.workspace_premium_rounded,
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('ภารกิจและเหรียญรางวัล')),
+      body: StreamBuilder<QuestDay>(
+        stream: fs.watchTodayQuest(widget.uid),
+        builder: (_, snap) {
+          final q = snap.data ?? QuestDay(dateKey: FirestoreService.todayDateKey());
+          final dailyQuests = [
+            (
+              id: 'q_review_10',
+              title: 'ทบทวนคำศัพท์ครบ 10 คำวันนี้',
+              progress: q.reviewsDone,
+              target: 10,
+              pts: 30,
+              xp: 40,
+            ),
+            (
+              id: 'q_correct_8',
+              title: 'ตอบถูกต้องสะสม 8 ข้อวันนี้',
+              progress: q.correctDone,
+              target: 8,
+              pts: 25,
+              xp: 35,
+            ),
+            (
+              id: 'q_modes_2',
+              title: 'ฝึกอย่างน้อย 2 โหมดที่ต่างกัน',
+              progress: q.modesUsed.length,
+              target: 2,
+              pts: 35,
+              xp: 50,
+            ),
+          ];
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Lv / XP Header
+              AppCard(
+                child: Row(
+                  children: [
+                    LexiMascot(
+                      outfit: widget.profile.equippedLexiOutfit,
+                      size: 56,
+                      cheer: true,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'เลเวล ${widget.profile.level} · ${widget.profile.xp} XP',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          LinearProgressIndicator(
+                            value: xpInLevel / 100.0,
+                            borderRadius: BorderRadius.circular(8),
+                            minHeight: 8,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'อีก ${100 - xpInLevel} XP เพื่อขึ้นเลเวล ${widget.profile.level + 1}',
+                            style: TextStyle(color: c.mutedInk, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'ภารกิจรายวัน (${q.dateKey})',
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              ...dailyQuests.map((dq) {
+                final done = dq.progress >= dq.target;
+                final claimed = q.claimedIds.contains(dq.id);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                dq.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '+${dq.pts} แต้ม',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: c.primary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: (dq.progress / dq.target).clamp(0.0, 1.0),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${dq.progress}/${dq.target}',
+                              style: TextStyle(color: c.mutedInk, fontSize: 12),
+                            ),
+                            FilledButton(
+                              onPressed: (done && !claimed && !_claiming.contains(dq.id))
+                                  ? () => _claim(
+                                        q,
+                                        questId: dq.id,
+                                        rewardPts: dq.pts,
+                                        rewardXp: dq.xp,
+                                      )
+                                  : null,
+                              child: Text(
+                                claimed
+                                    ? 'รับแล้ว ✓'
+                                    : (done ? 'รับรางวัล' : 'กำลังทำ'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 12),
+              const Text(
+                'เหรียญเกียรติยศ (4 เหรียญ)',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.35,
+                children: badges
+                    .map(
+                      (b) => AppCard(
+                        color: b.unlocked ? c.correctBg : c.surface,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              b.icon,
+                              size: 28,
+                              color: b.unlocked ? c.correct : c.mutedInk,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              b.title,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                color: b.unlocked ? c.correct : c.ink,
+                              ),
+                            ),
+                            Text(
+                              b.desc,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: c.mutedInk,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

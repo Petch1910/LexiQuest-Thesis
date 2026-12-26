@@ -1,106 +1,116 @@
-import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'screens/CategoriesPage.dart';
-import 'screens/Home.dart';
-import 'screens/Shop_Page.dart';
-import 'screens/SettingScreen.dart';
-import 'screens/LoginScreen.dart';
-import 'screens/RegisterScreen.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vocab_learning_app/core/theme/app_theme.dart';
+import 'package:vocab_learning_app/data/auth_service.dart';
+import 'package:vocab_learning_app/data/firestore_service.dart';
+import 'package:vocab_learning_app/data/models.dart';
+import 'package:vocab_learning_app/data/reminder_service.dart';
+import 'package:vocab_learning_app/data/speech_service.dart';
+import 'package:vocab_learning_app/data/sync_controller.dart';
+import 'package:vocab_learning_app/features/auth/auth_recovery_screen.dart';
+import 'package:vocab_learning_app/features/auth/login_screen.dart';
+import 'package:vocab_learning_app/features/auth/onboarding_screen.dart';
+import 'package:vocab_learning_app/features/home/app_shell.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize Firebase
   await Firebase.initializeApp();
 
-  // Initialize Supabase
-  await Supabase.initialize(
-    url: 'https://anyiuoqnuimtjlbjhwuf.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFueWl1b3FudWltdGpsYmpod3VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzY1ODMyMzIsImV4cCI6MjA1MjE1OTIzMn0.sHp532XD1L_Xr5X9eiRMCZqpgV2LA5RwQoOw3df6gDg',
-  );
+  final themeController = ThemeController();
+  await themeController.loadSaved();
+  final reminderService = ReminderService();
+  await reminderService.init();
 
-  runApp(const MyApp());
+  runApp(LexiQuestApp(
+    themeController: themeController,
+    reminderService: reminderService,
+  ));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class LexiQuestApp extends StatelessWidget {
+  const LexiQuestApp({
+    super.key,
+    required this.themeController,
+    required this.reminderService,
+  });
+
+  final ThemeController themeController;
+  final ReminderService reminderService;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'แอพฝึกคำศัพท์',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.blueAccent,
-        brightness: Brightness.light,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: themeController),
+        Provider<AuthService>(create: (_) => AuthService()),
+        Provider<FirestoreService>(
+          create: (_) => FirestoreService(),
+          dispose: (_, s) => s.dispose(),
+        ),
+        ChangeNotifierProvider<SyncController>(create: (_) => SyncController()),
+        ChangeNotifierProvider<SpeechService>(create: (_) => SpeechService()),
+        Provider<ReminderService>.value(value: reminderService),
+      ],
+      child: Consumer<ThemeController>(
+        builder: (_, theme, _) => MaterialApp(
+          title: 'LexiQuest',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(theme.effectiveThemeId),
+          home: const _AuthGate(),
+        ),
       ),
-      initialRoute: '/login',
-      routes: {
-        '/login': (context) => const LoginScreen(),
-        '/register': (context) => const RegisterScreen(),
-        '/home': (context) => const MainNavigation(),
-      },
     );
   }
 }
 
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+class _AuthGate extends StatefulWidget {
+  const _AuthGate();
 
   @override
-  _MainNavigationState createState() => _MainNavigationState();
+  State<_AuthGate> createState() => _AuthGateState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 1;
-
-  final List<Widget> _pages = [
-     CategoriesPage(),
-    Home(),
-     ShopPage(),
-     SettingScreen(),
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
+class _AuthGateState extends State<_AuthGate> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _pages[_selectedIndex],
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: Colors.blueAccent.shade100,
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onItemTapped,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.menu_book),
-            selectedIcon: Icon(Icons.menu_book, color: Colors.blueAccent),
-            label: 'หมวดหมู่',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.school),
-            selectedIcon: Icon(Icons.school, color: Colors.blueAccent),
-            label: 'เรียนรู้',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.shopping_bag),
-            selectedIcon: Icon(Icons.shopping_bag, color: Colors.blueAccent),
-            label: 'ร้านค้า',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings),
-            selectedIcon: Icon(Icons.settings, color: Colors.blueAccent),
-            label: 'ตั้งค่า',
-          ),
-        ],
-      ),
+    final auth = context.read<AuthService>();
+    final fs = context.read<FirestoreService>();
+
+    return StreamBuilder<User?>(
+      stream: auth.authStateChanges,
+      builder: (_, authSnap) {
+        if (authSnap.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final user = authSnap.data;
+        if (user == null) return const LoginScreen();
+        if (!user.emailVerified) {
+          return AuthRecoveryScreen(
+            initialTab: 0,
+            onVerified: () => setState(() {}),
+          );
+        }
+
+        return StreamBuilder<UserProfile?>(
+          stream: fs.watchProfile(user.uid),
+          builder: (_, profSnap) {
+            if (profSnap.connectionState == ConnectionState.waiting) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final profile = profSnap.data;
+            if (profile == null || !profile.onboardingDone) {
+              return OnboardingScreen(uid: user.uid);
+            }
+            return AppShell(uid: user.uid, profile: profile);
+          },
+        );
+      },
     );
   }
 }
