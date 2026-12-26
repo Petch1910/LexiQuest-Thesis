@@ -47,15 +47,19 @@ class _HomeEmptyStateState extends State<HomeEmptyState> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'LexiQuest',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                Expanded(
+                  child: Text(
+                    'LexiQuest',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 SyncPill(status: sync.status, label: sync.labelTh),
               ],
             ),
@@ -83,7 +87,9 @@ class _HomeEmptyStateState extends State<HomeEmptyState> {
               label: Text(
                 _loading
                     ? 'กำลังโหลดชุดคำศัพท์ A1...'
-                    : 'โหลดชุดคำ A1 เริ่มต้น (30 คำ) ใน 1 แตะ',
+                    : 'โหลดชุดคำ A1 เริ่มต้น (30 คำ)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(height: 12),
@@ -94,7 +100,11 @@ class _HomeEmptyStateState extends State<HomeEmptyState> {
                 ),
               ),
               icon: const Icon(Icons.add_circle_outline),
-              label: const Text('+ เพิ่มคำศัพท์เอง (4 วิธี)'),
+              label: const Text(
+                '+ เพิ่มคำศัพท์เอง (4 วิธี)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

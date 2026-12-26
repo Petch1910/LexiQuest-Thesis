@@ -172,6 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   decoration: const InputDecoration(
                     labelText: 'อายุ (ปี)',
                     helperText: 'ตาม พ.ร.บ. PDPA มาตรา 20 ผู้มีอายุต่ำกว่า 20 ปี ต้องได้รับความยินยอมจากผู้ปกครอง',
+                    helperMaxLines: 2,
                     prefixIcon: Icon(Icons.cake_outlined),
                   ),
                   validator: (v) {

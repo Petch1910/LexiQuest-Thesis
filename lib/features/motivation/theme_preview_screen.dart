@@ -37,7 +37,8 @@ class _ThemePreviewScreenState extends State<ThemePreviewScreen> {
 
   @override
   void dispose() {
-    _themeCtrl.clearPreview();
+    final ctrl = _themeCtrl;
+    WidgetsBinding.instance.addPostFrameCallback((_) => ctrl.clearPreview());
     super.dispose();
   }
 

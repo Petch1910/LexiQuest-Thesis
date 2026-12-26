@@ -118,21 +118,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(height: 8),
               SegmentedButton<int>(
                 segments: const [
-                  ButtonSegment(value: 10, label: Text('10 คำ (ชิล)')),
-                  ButtonSegment(value: 20, label: Text('20 คำ (แนะนำ)')),
-                  ButtonSegment(value: 30, label: Text('30 คำ (เข้มข้น)')),
+                  ButtonSegment(value: 10, label: Text('10 คำ')),
+                  ButtonSegment(value: 20, label: Text('20 คำ')),
+                  ButtonSegment(value: 30, label: Text('30 คำ')),
                 ],
                 selected: {_dailyGoal},
                 onSelectionChanged: (s) => setState(() => _dailyGoal = s.first),
               ),
               const SizedBox(height: 18),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '2. เลือกชุดคำศัพท์เริ่มต้น (A1 ออฟไลน์)',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+                  Expanded(
+                    child: Text(
+                      '2. เลือกชุดคำศัพท์เริ่มต้น (A1 ออฟไลน์)',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, color: c.ink),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     'รวม $_totalSelectedWords คำ',
                     style: TextStyle(

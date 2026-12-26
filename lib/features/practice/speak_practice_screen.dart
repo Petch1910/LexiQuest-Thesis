@@ -203,8 +203,10 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       OutlinedButton.icon(
                         onPressed: () => speech.speak(
@@ -215,7 +217,6 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
                         icon: const Icon(Icons.volume_up_rounded, size: 18),
                         label: const Text('ฟัง 1.0x'),
                       ),
-                      const SizedBox(width: 8),
                       OutlinedButton.icon(
                         onPressed: () => speech.speak(
                           word.term,

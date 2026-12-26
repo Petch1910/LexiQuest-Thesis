@@ -285,14 +285,17 @@ class CategoriesScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'หมวดหมู่ (${categories.length})',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: c.ink,
-                  fontSize: 15,
+              Expanded(
+                child: Text(
+                  'หมวดหมู่ (${categories.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: c.ink,
+                    fontSize: 15,
+                  ),
                 ),
               ),
               TextButton.icon(

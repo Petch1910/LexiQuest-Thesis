@@ -80,16 +80,20 @@ class MemoryGauge20 extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'ระดับความจำ FSRS: ${_levelLabels[lvl - 1]}',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: c.ink,
+            Expanded(
+              child: Text(
+                'ระดับความจำ FSRS: ${_levelLabels[lvl - 1]}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: c.ink,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '$filled/20 ช่อง',
               style: TextStyle(

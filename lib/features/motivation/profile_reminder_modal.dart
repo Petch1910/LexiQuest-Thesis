@@ -327,10 +327,17 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _accent,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'สำเนียงเสียง'),
                     items: const [
-                      DropdownMenuItem(value: 'en-US', child: Text('US English')),
-                      DropdownMenuItem(value: 'en-GB', child: Text('UK English')),
+                      DropdownMenuItem(
+                        value: 'en-US',
+                        child: Text('US English', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'en-GB',
+                        child: Text('UK English', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (v) => setState(() => _accent = v ?? 'en-US'),
                   ),
@@ -339,11 +346,15 @@ class _ProfileReminderSheetState extends State<_ProfileReminderSheet> {
                 Expanded(
                   child: DropdownButtonFormField<int>(
                     initialValue: _dailyGoal,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'เป้ารายวัน'),
                     items: const [10, 20, 30]
                         .map((g) => DropdownMenuItem(
                               value: g,
-                              child: Text('$g คำ/วัน'),
+                              child: Text(
+                                '$g คำ/วัน',
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ))
                         .toList(),
                     onChanged: (v) => setState(() => _dailyGoal = v ?? 20),
