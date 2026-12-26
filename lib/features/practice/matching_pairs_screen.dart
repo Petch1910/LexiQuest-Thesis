@@ -182,7 +182,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${_elapsedSec}s',
+                  '$_elapsedSec วิ',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: c.mutedInk,

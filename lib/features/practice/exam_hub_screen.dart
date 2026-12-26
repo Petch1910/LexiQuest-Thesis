@@ -223,6 +223,8 @@ class ExamHubScreen extends StatelessWidget {
                           preDone
                               ? 'Pre-test แล้ว (${profile.preTestScore ?? 0})'
                               : 'เริ่ม Pre-test',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
@@ -273,10 +275,12 @@ class ExamHubScreen extends StatelessWidget {
                           postDone
                               ? 'Post-test แล้ว (${profile.postTestScore ?? 0})'
                               : !preDone
-                                  ? 'รอทำแบบทดสอบก่อนเรียน'
+                                  ? 'รอทำ Pre-test'
                                   : postUnlocked
                                       ? 'เริ่ม Post-test'
                                       : 'ปลดล็อกอีก ${remaining.inHours} ชม.',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
@@ -406,26 +410,31 @@ class _ModeCard extends StatelessWidget {
                 ),
                 child: Icon(icon, color: accent, size: 24),
               ),
-              const Spacer(),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.canvas,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: c.border),
-                  ),
-                  child: Text(
-                    metaTag,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: c.mutedInk,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 6),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.canvas,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: c.border),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        metaTag,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: c.mutedInk,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
                 ),

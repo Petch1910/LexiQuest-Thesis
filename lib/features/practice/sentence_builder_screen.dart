@@ -65,8 +65,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
   Color _posColor(LexiColors c, String pos) => switch (pos) {
         'noun' => c.primary,
         'verb' => c.correct,
-        'adj' => c.warning,
-        'adv' => c.memL4,
+        'adj' || 'adv' => c.warning,
         'prep' => c.error,
         _ => c.mutedInk,
       };
@@ -211,7 +210,8 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
               children: [
                 _PosDotLegend(color: c.primary, label: 'คำนาม'),
                 _PosDotLegend(color: c.correct, label: 'กริยา'),
-                _PosDotLegend(color: c.warning, label: 'คุณศัพท์'),
+                _PosDotLegend(color: c.warning, label: 'คุณศัพท์/วิเศษณ์'),
+                _PosDotLegend(color: c.error, label: 'บุพบท'),
                 _PosDotLegend(color: c.mutedInk, label: 'อื่นๆ'),
               ],
             ),
