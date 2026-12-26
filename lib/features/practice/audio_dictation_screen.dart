@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -83,6 +84,13 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
     final typed = _inputCtrl.text.trim();
     final diff = alignCharacterDiff(word.term, typed);
     final exact = typed.toLowerCase() == word.term.trim().toLowerCase();
+    if (!context.lexi.reduceMotion) {
+      if (exact) {
+        HapticFeedback.lightImpact();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+    }
     final ms = DateTime.now().difference(_shownAt).inMilliseconds;
 
     coord.recordAnswer(
@@ -186,20 +194,44 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        ActionChip(
-                          visualDensity: VisualDensity.compact,
-                          backgroundColor:
-                              const Color(0xFF047857).withValues(alpha: 0.35),
-                          side: const BorderSide(color: Color(0xFF34D399)),
-                          label: const Text(
-                            'ช้า 0.8x',
-                            style: TextStyle(
-                              color: Color(0xFF6EE7B7),
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
+                        Material(
+                          color: const Color(0xFF065F46),
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () => _playWord(slow: true),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: const Color(0xFF34D399),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.slow_motion_video_rounded,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'ช้า 0.8x',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          onPressed: () => _playWord(slow: true),
                         ),
                       ],
                     ),

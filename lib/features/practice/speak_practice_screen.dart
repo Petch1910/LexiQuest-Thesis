@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -59,6 +60,13 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
       onResult: (rec, alts, isFinal) {
         if (!mounted) return;
         final eval = evaluateWordMatch(word.term, rec, alts);
+        if (isFinal && !context.lexi.reduceMotion) {
+          if (eval.verdict == SpeakMatchVerdict.retry) {
+            HapticFeedback.heavyImpact();
+          } else {
+            HapticFeedback.lightImpact();
+          }
+        }
         setState(() {
           _recognized = rec;
           _result = eval;
@@ -69,6 +77,25 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
     if (!ok && mounted) {
       setState(() => _sttUnavailable = true);
     }
+  }
+
+  void _skipWord() {
+    context.read<SpeechService>().stopListening();
+    final coord = widget.coordinator;
+    coord.advance();
+    if (coord.isFinished) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => CelebrationScoreScreen(coordinator: coord),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _recognized = '';
+      _result = null;
+      _shownAt = DateTime.now();
+    });
   }
 
   void _commitAndNext() {
@@ -304,6 +331,12 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
               onPressed: _switchToDictation,
               icon: const Icon(Icons.keyboard_alt_outlined),
               label: const Text('อยู่ห้องเงียบ? สลับไปโหมดสะกดคำทันที'),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: _skipWord,
+              icon: const Icon(Icons.skip_next_rounded, size: 18),
+              label: const Text('ข้ามคำนี้ไปก่อน'),
             ),
           ],
         ),

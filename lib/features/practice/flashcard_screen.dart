@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
@@ -46,6 +47,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
 
   void _toggleFlip() {
     final reduceMotion = context.lexi.reduceMotion;
+    if (!reduceMotion) HapticFeedback.selectionClick();
     setState(() => _isFlipped = !_isFlipped);
     if (reduceMotion) {
       _flipCtrl.value = _isFlipped ? 1.0 : 0.0;
@@ -60,6 +62,13 @@ class _FlashcardScreenState extends State<FlashcardScreen>
     final coord = widget.coordinator;
     final word = coord.currentWord;
     if (word == null) return;
+    if (!context.lexi.reduceMotion) {
+      if (rating == fsrs.Rating.again) {
+        HapticFeedback.heavyImpact();
+      } else {
+        HapticFeedback.lightImpact();
+      }
+    }
 
     final elapsedMs = DateTime.now().difference(_cardShownAt).inMilliseconds;
     coord.recordAnswer(
@@ -229,13 +238,14 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                           transform: Matrix4.identity()
                             ..setEntry(3, 2, 0.001)
                             ..rotateY(angle),
-                          child: AppCard(
-                            padding: const EdgeInsets.all(24),
-                            child: Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.identity()
-                                ..rotateY(showBack ? math.pi : 0),
-                              child: showBack
+                          child: SizedBox.expand(
+                            child: AppCard(
+                              padding: const EdgeInsets.all(24),
+                              child: Transform(
+                                alignment: Alignment.center,
+                                transform: Matrix4.identity()
+                                  ..rotateY(showBack ? math.pi : 0),
+                                child: showBack
                                   ? Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -312,13 +322,25 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                                         ],
                                         const SizedBox(height: 18),
                                         IconButton.filledTonal(
-                                          onPressed: () =>
-                                              speech.speak(word.term),
+                                          tooltip: 'ฟังเสียงคำศัพท์',
+                                          onPressed: () => speech.speak(
+                                            word.term,
+                                            accent: coord.profile.ttsAccent,
+                                          ),
                                           icon:
                                               const Icon(Icons.volume_up_rounded),
                                         ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          'แตะการ์ดเพื่อพลิกดูความหมาย',
+                                          style: TextStyle(
+                                            color: c.mutedInk,
+                                            fontSize: 12,
+                                          ),
+                                        ),
                                       ],
                                     ),
+                              ),
                             ),
                           ),
                         );

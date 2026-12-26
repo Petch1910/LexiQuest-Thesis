@@ -39,6 +39,7 @@ class FirestoreService {
   /// immediately without mutating Firestore before commit.
   final ValueNotifier<Set<String>> pendingSoftDeleteIds = ValueNotifier({});
   final List<Timer> _pendingDeleteTimers = [];
+  static List<StarterPack>? _starterPacksCache;
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _db.collection('users').doc(uid);
@@ -124,10 +125,11 @@ class FirestoreService {
   }
 
   Future<List<StarterPack>> loadStarterPacks() async {
+    if (_starterPacksCache != null) return _starterPacksCache!;
     final raw = await rootBundle.loadString('assets/data/starter_a1.json');
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final packs = decoded['packs'] as List;
-    return packs.map((p) {
+    _starterPacksCache = packs.map((p) {
       final m = Map<String, dynamic>.from(p as Map);
       return StarterPack(
         id: m['id'] as String,
@@ -140,6 +142,7 @@ class FirestoreService {
             .toList(),
       );
     }).toList();
+    return _starterPacksCache!;
   }
 
   Future<int> importStarterPacks(String uid, List<String> packIds) async {

@@ -37,6 +37,62 @@ class _VocabListScreenState extends State<VocabListScreen> {
   bool _selectMode = false;
   final Set<String> _selectedIds = {};
   List<VocabCard> _latestWords = const [];
+  late Stream<List<VocabCard>> _wordsStream;
+  List<VocabCard>? _lastRawWords;
+  Set<String>? _lastPendingDeleted;
+  _VocabFilter? _lastFilter;
+  String? _lastQuery;
+  List<VocabCard> _cachedFiltered = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _wordsStream = context.read<FirestoreService>().watchWords(
+          widget.uid,
+          categoryId: widget.categoryId,
+        );
+  }
+
+  @override
+  void didUpdateWidget(covariant VocabListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.uid != widget.uid ||
+        oldWidget.categoryId != widget.categoryId) {
+      _wordsStream = context.read<FirestoreService>().watchWords(
+            widget.uid,
+            categoryId: widget.categoryId,
+          );
+    }
+  }
+
+  List<VocabCard> _filterWords(
+    List<VocabCard> raw,
+    Set<String> pendingDeleted,
+  ) {
+    if (identical(raw, _lastRawWords) &&
+        identical(pendingDeleted, _lastPendingDeleted) &&
+        _filter == _lastFilter &&
+        _query == _lastQuery) {
+      return _cachedFiltered;
+    }
+    final active = raw.where((w) => !pendingDeleted.contains(w.id)).toList();
+    _latestWords = active;
+    final filtered = active.where((w) {
+      if (_filter == _VocabFilter.pinned && !w.isPinned) return false;
+      if (_filter == _VocabFilter.due && !FsrsHelper.isWordDue(w)) return false;
+      if (_query.isNotEmpty) {
+        return w.term.toLowerCase().contains(_query) ||
+            w.meaningTh.toLowerCase().contains(_query);
+      }
+      return true;
+    }).toList();
+    _lastRawWords = raw;
+    _lastPendingDeleted = pendingDeleted;
+    _lastFilter = _filter;
+    _lastQuery = _query;
+    _cachedFiltered = filtered;
+    return filtered;
+  }
 
   @override
   void dispose() {
@@ -173,6 +229,7 @@ class _VocabListScreenState extends State<VocabListScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
+                        tooltip: 'ล้างคำค้นหา',
                         onPressed: () {
                           _searchCtrl.clear();
                           setState(() => _query = '');
@@ -183,11 +240,13 @@ class _VocabListScreenState extends State<VocabListScreen> {
               ),
             ),
           ),
-          // 1-tap filter chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+          // 1-tap filter chips (left-aligned to match search bar & cards)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
               children: [
                 ChoiceChip(
                   label: const Text('ทั้งหมด'),
@@ -210,35 +269,17 @@ class _VocabListScreenState extends State<VocabListScreen> {
               ],
             ),
           ),
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: ValueListenableBuilder<Set<String>>(
               valueListenable: fs.pendingSoftDeleteIds,
               builder: (_, pendingDeleted, _) {
                 return StreamBuilder<List<VocabCard>>(
-                  stream: fs.watchWords(
-                    widget.uid,
-                    categoryId: widget.categoryId,
-                  ),
+                  stream: _wordsStream,
                   builder: (_, snap) {
-                    final all = (snap.data ?? const <VocabCard>[])
-                        .where((w) => !pendingDeleted.contains(w.id))
-                        .toList();
-                    _latestWords = all;
-                    final filtered = all.where((w) {
-                      if (_filter == _VocabFilter.pinned && !w.isPinned) {
-                        return false;
-                      }
-                      if (_filter == _VocabFilter.due &&
-                          !FsrsHelper.isWordDue(w)) {
-                        return false;
-                      }
-                      if (_query.isNotEmpty) {
-                        return w.term.toLowerCase().contains(_query) ||
-                            w.meaningTh.toLowerCase().contains(_query);
-                      }
-                      return true;
-                    }).toList();
+                    final raw = snap.data ?? const <VocabCard>[];
+                    final filtered = _filterWords(raw, pendingDeleted);
 
                     if (filtered.isEmpty) {
                       return Center(

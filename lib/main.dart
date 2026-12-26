@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -27,7 +28,8 @@ Future<void> main() async {
   final themeController = ThemeController();
   await themeController.loadSaved();
   final reminderService = ReminderService();
-  await reminderService.init();
+  // Defer timezone & notification channel init so first frame paints immediately
+  unawaited(reminderService.init());
 
   runApp(LexiQuestApp(
     themeController: themeController,
@@ -64,6 +66,10 @@ class LexiQuestApp extends StatelessWidget {
           title: 'LexiQuest',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.build(theme.effectiveThemeId),
+          builder: (ctx, child) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: child ?? const SizedBox.shrink(),
+          ),
           home: const _AuthGate(),
         ),
       ),
@@ -79,6 +85,17 @@ class _AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<_AuthGate> {
+  String? _profileUid;
+  Stream<UserProfile?>? _profileStream;
+
+  Stream<UserProfile?> _getProfileStream(FirestoreService fs, String uid) {
+    if (_profileUid != uid || _profileStream == null) {
+      _profileUid = uid;
+      _profileStream = fs.watchProfile(uid);
+    }
+    return _profileStream!;
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.read<AuthService>();
@@ -93,7 +110,11 @@ class _AuthGateState extends State<_AuthGate> {
           );
         }
         final user = authSnap.data;
-        if (user == null) return const LoginScreen();
+        if (user == null) {
+          _profileUid = null;
+          _profileStream = null;
+          return const LoginScreen();
+        }
         if (!user.emailVerified) {
           return AuthRecoveryScreen(
             initialTab: 0,
@@ -102,7 +123,7 @@ class _AuthGateState extends State<_AuthGate> {
         }
 
         return StreamBuilder<UserProfile?>(
-          stream: fs.watchProfile(user.uid),
+          stream: _getProfileStream(fs, user.uid),
           builder: (_, profSnap) {
             if (profSnap.connectionState == ConnectionState.waiting) {
               return const Scaffold(

@@ -337,6 +337,29 @@ class ProfileSettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          AppCard(
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: 'LexiQuest',
+              applicationVersion: '1.0.0',
+              applicationLegalese:
+                  'KMUTNB B.Sc. Thesis · Font: Noto Sans Thai (SIL OFL 1.1)',
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.gavel_outlined),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'ใบอนุญาตโอเพนซอร์สและฟอนต์ (SIL OFL 1.1)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () => _logout(context, sync.hasPendingWrites),

@@ -258,7 +258,8 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                 const SizedBox(height: 10),
               ],
               FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
                 child: const Text('กลับหน้าหลัก'),
               ),
             ],

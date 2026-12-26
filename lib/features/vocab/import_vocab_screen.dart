@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -50,12 +51,17 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
   // Tab 3: Starter Packs
   List<StarterPack> _packs = const [];
   bool _busy = false;
+  late Stream<List<CategoryItem>> _catStream;
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 4, vsync: this);
+    _tabs.addListener(() {
+      if (mounted) setState(() {});
+    });
     _selectedCategoryId = widget.initialCategoryId;
+    _catStream = context.read<FirestoreService>().watchCategories(widget.uid);
     _loadPacks();
   }
 
@@ -284,11 +290,10 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
-    final fs = context.read<FirestoreService>();
     final isOnline = context.watch<SyncController>().isOnline;
 
     return StreamBuilder<List<CategoryItem>>(
-      stream: fs.watchCategories(widget.uid),
+      stream: _catStream,
       builder: (_, snap) {
         final cats = snap.data ?? const <CategoryItem>[];
         final currentCat = cats.any((e) => e.id == _selectedCategoryId)
@@ -300,20 +305,21 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
             title: const Text('เพิ่มคำศัพท์ (4 วิธี)'),
             bottom: TabBar(
               controller: _tabs,
-              isScrollable: true,
+              isScrollable: false,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
               tabs: const [
                 Tab(text: 'พิมพ์เอง'),
-                Tab(text: 'CSV / JSON'),
+                Tab(text: 'CSV/JSON'),
                 Tab(text: 'ดึง API'),
-                Tab(text: 'ชุด A1 ออฟไลน์'),
+                Tab(text: 'ชุด A1'),
               ],
             ),
           ),
           body: Column(
             children: [
-              if (cats.isNotEmpty)
+              if (cats.isNotEmpty && _tabs.index != 3)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: DropdownButtonFormField<String>(
                     initialValue: currentCat,
                     decoration: const InputDecoration(
@@ -423,6 +429,26 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                                 onPressed: _busy ? null : _pickFile,
                                 icon: const Icon(Icons.upload_file_rounded),
                                 label: const Text('เลือกไฟล์ .csv หรือ .json'),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton.icon(
+                                onPressed: () async {
+                                  const sample =
+                                      'term,meaningTh,ipa,pos,exampleEn,exampleTh\n'
+                                      'airport,สนามบิน,/ˈeə.pɔːt/,noun,We arrive at the airport early,พวกเรามาถึงสนามบินแต่เช้า\n'
+                                      'ticket,ตั๋วโดยสาร,/ˈtɪk.ɪt/,noun,She buys a train ticket online,เธอซื้อตั๋วรถไฟทางออนไลน์';
+                                  await Clipboard.setData(
+                                      const ClipboardData(text: sample));
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          'คัดลอกตัวอย่างไฟล์ CSV (UTF-8) ลงคลิปบอร์ดแล้ว'),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.copy_rounded, size: 16),
+                                label: const Text('คัดลอกตัวอย่างรูปแบบ CSV'),
                               ),
                             ],
                           ),
@@ -604,7 +630,8 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                                           : () async {
                                               setState(() => _busy = true);
                                               try {
-                                                final n = await fs
+                                                final n = await context
+                                                    .read<FirestoreService>()
                                                     .importStarterPacks(
                                                         widget.uid, [p.id]);
                                                 if (context.mounted) {

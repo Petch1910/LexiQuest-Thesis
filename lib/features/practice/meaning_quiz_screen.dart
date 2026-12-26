@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -79,6 +80,13 @@ class _MeaningQuizScreenState extends State<MeaningQuizScreen> {
     if (word == null) return;
 
     final isCorrect = choice == word.meaningTh;
+    if (!context.lexi.reduceMotion) {
+      if (isCorrect) {
+        HapticFeedback.lightImpact();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+    }
     final ms = DateTime.now().difference(_shownAt).inMilliseconds;
     coord.recordAnswer(
       word: word,

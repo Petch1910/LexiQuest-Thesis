@@ -25,6 +25,16 @@ class RewardShopScreen extends StatefulWidget {
 class _RewardShopScreenState extends State<RewardShopScreen> {
   ShopCategory? _filter; // null = All (ทั้งหมด)
   String? _busyItemId;
+  late Stream<Set<String>> _invStream;
+  late Stream<UserProfile?> _profileStream;
+
+  @override
+  void initState() {
+    super.initState();
+    final fs = context.read<FirestoreService>();
+    _invStream = fs.watchInventoryIds(widget.uid);
+    _profileStream = fs.watchProfile(widget.uid);
+  }
 
   Future<void> _buy(ShopItem item, bool isOnline) async {
     setState(() => _busyItemId = item.id);
@@ -73,7 +83,6 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
-    final fs = context.read<FirestoreService>();
     final isOnline = context.watch<SyncController>().isOnline;
     final activeTheme = context.watch<ThemeController>().activeThemeId;
 
@@ -81,26 +90,31 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
         ? kShopCatalog
         : kShopCatalog.where((i) => i.category == _filter).toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ร้านค้ารางวัล'),
-        actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ThemePreviewScreen(
-                  uid: widget.uid,
-                  profile: widget.profile,
+    return StreamBuilder<UserProfile?>(
+      stream: _profileStream,
+      initialData: widget.profile,
+      builder: (_, profSnap) {
+        final liveProfile = profSnap.data ?? widget.profile;
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('ร้านค้ารางวัล'),
+            actions: [
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ThemePreviewScreen(
+                      uid: widget.uid,
+                      profile: liveProfile,
+                    ),
+                  ),
                 ),
+                icon: const Icon(Icons.palette_outlined, size: 18),
+                label: const Text('ลองธีมสด'),
               ),
-            ),
-            icon: const Icon(Icons.palette_outlined, size: 18),
-            label: const Text('ลองธีมสด'),
+            ],
           ),
-        ],
-      ),
-      body: StreamBuilder<Set<String>>(
-        stream: fs.watchInventoryIds(widget.uid),
+          body: StreamBuilder<Set<String>>(
+            stream: _invStream,
         builder: (_, invSnap) {
           final owned = invSnap.data ?? const <String>{};
           return ListView(
@@ -119,7 +133,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                             style: TextStyle(color: c.mutedInk, fontSize: 11),
                           ),
                           Text(
-                            '${widget.profile.spendablePoints} แต้ม',
+                            '${liveProfile.spendablePoints} แต้ม',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -140,7 +154,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                             style: TextStyle(color: c.mutedInk, fontSize: 11),
                           ),
                           Text(
-                            '${widget.profile.cumulativeScore} คะแนน',
+                            '${liveProfile.cumulativeScore} คะแนน',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -215,16 +229,16 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                 final isBooster = item.category == ShopCategory.booster;
                 final isOwned = owned.contains(item.id) && !isBooster;
                 final boosterStock = item.assetKey == 'streak_shield'
-                    ? widget.profile.streakShieldCount
+                    ? liveProfile.streakShieldCount
                     : (item.assetKey == 'hint_pack'
-                        ? widget.profile.hintCount
+                        ? liveProfile.hintCount
                         : 0);
                 final isEquipped =
                     (item.category == ShopCategory.theme &&
                         activeTheme == item.assetKey) ||
                     (item.category == ShopCategory.outfit &&
-                        widget.profile.equippedLexiOutfit == item.assetKey);
-                final canAfford = widget.profile.spendablePoints >= item.cost;
+                        liveProfile.equippedLexiOutfit == item.assetKey);
+                final canAfford = liveProfile.spendablePoints >= item.cost;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -303,6 +317,8 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
           );
         },
       ),
+    );
+      },
     );
   }
 }

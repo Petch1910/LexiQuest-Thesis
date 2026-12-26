@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
 import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
@@ -79,6 +80,13 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
     final target =
         _targetTokens.map((e) => e.text).join(' ').trim().toLowerCase();
     final ok = built == target;
+    if (!context.lexi.reduceMotion) {
+      if (ok) {
+        HapticFeedback.lightImpact();
+      } else {
+        HapticFeedback.heavyImpact();
+      }
+    }
     final ms = DateTime.now().difference(_shownAt).inMilliseconds;
 
     coord.recordAnswer(

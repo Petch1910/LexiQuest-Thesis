@@ -64,6 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
         'invalid-credential' =>
           'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
         'too-many-requests' => 'ลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่',
+        'network-request-failed' =>
+          'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบสัญญาณแล้วลองใหม่',
         _ => 'เข้าสู่ระบบไม่สำเร็จ ($code)',
       };
 
@@ -145,9 +147,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
                         labelText: 'อีเมล',
+                        hintText: 'name@example.com',
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (v) {
@@ -162,12 +166,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passCtrl,
                       obscureText: _obscure,
+                      autofillHints: const [AutofillHints.password],
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
                         labelText: 'รหัสผ่าน',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
+                          tooltip: _obscure ? 'แสดงรหัสผ่าน' : 'ซ่อนรหัสผ่าน',
                           onPressed: () => setState(() => _obscure = !_obscure),
                           icon: Icon(
                             _obscure ? Icons.visibility : Icons.visibility_off,

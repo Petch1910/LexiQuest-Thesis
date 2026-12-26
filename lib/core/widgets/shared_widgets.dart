@@ -399,12 +399,15 @@ class SessionExitGuard extends StatelessWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('ทำต่อ'),
-                ),
-                FilledButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: ctx.lexi.error,
+                  ),
                   onPressed: () => Navigator.of(ctx).pop(true),
                   child: const Text('ออกจากรอบนี้'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: const Text('ทำต่อ'),
                 ),
               ],
             ),

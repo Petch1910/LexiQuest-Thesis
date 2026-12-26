@@ -24,6 +24,16 @@ class QuestsBadgesScreen extends StatefulWidget {
 
 class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
   final Set<String> _claiming = {};
+  late Stream<QuestDay> _questStream;
+  late Stream<UserProfile?> _profileStream;
+
+  @override
+  void initState() {
+    super.initState();
+    final fs = context.read<FirestoreService>();
+    _questStream = fs.watchTodayQuest(widget.uid);
+    _profileStream = fs.watchProfile(widget.uid);
+  }
 
   Future<void> _claim(
     QuestDay quest, {
@@ -60,41 +70,46 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
-    final fs = context.read<FirestoreService>();
-    final xpInLevel = widget.profile.xp % 100;
     final masteredL5 = widget.words.where((w) => w.memoryLevel == 5).length;
 
-    final badges = [
-      (
-        title: 'ก้าวแรก FSRS',
-        desc: 'มีคำศัพท์ในคลัง ≥ 10 คำ',
-        unlocked: widget.words.length >= 10,
-        icon: Icons.auto_awesome_rounded,
-      ),
-      (
-        title: 'วินัยสตรีค 7 วัน',
-        desc: 'ฝึกต่อเนื่องครบ 7 วัน',
-        unlocked: widget.profile.streakDays >= 7,
-        icon: Icons.local_fire_department_rounded,
-      ),
-      (
-        title: 'ผู้พิชิต L5',
-        desc: 'จำคำศัพท์ระดับ L5 ≥ 5 คำ',
-        unlocked: masteredL5 >= 5,
-        icon: Icons.psychology_rounded,
-      ),
-      (
-        title: 'นักสะสมคลังคำ',
-        desc: 'สะสมคำศัพท์ครบ 50 คำ',
-        unlocked: widget.words.length >= 50,
-        icon: Icons.workspace_premium_rounded,
-      ),
-    ];
+    return StreamBuilder<UserProfile?>(
+      stream: _profileStream,
+      initialData: widget.profile,
+      builder: (_, profSnap) {
+        final liveProfile = profSnap.data ?? widget.profile;
+        final xpInLevel = liveProfile.xp % 100;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('ภารกิจและเหรียญรางวัล')),
-      body: StreamBuilder<QuestDay>(
-        stream: fs.watchTodayQuest(widget.uid),
+        final badges = [
+          (
+            title: 'ก้าวแรก FSRS',
+            desc: 'มีคำศัพท์ในคลัง ≥ 10 คำ',
+            unlocked: widget.words.length >= 10,
+            icon: Icons.auto_awesome_rounded,
+          ),
+          (
+            title: 'วินัยสตรีค 7 วัน',
+            desc: 'ฝึกต่อเนื่องครบ 7 วัน',
+            unlocked: liveProfile.streakDays >= 7,
+            icon: Icons.local_fire_department_rounded,
+          ),
+          (
+            title: 'ผู้พิชิต L5',
+            desc: 'จำคำศัพท์ระดับ L5 ≥ 5 คำ',
+            unlocked: masteredL5 >= 5,
+            icon: Icons.psychology_rounded,
+          ),
+          (
+            title: 'นักสะสมคลังคำ',
+            desc: 'สะสมคำศัพท์ครบ 50 คำ',
+            unlocked: widget.words.length >= 50,
+            icon: Icons.workspace_premium_rounded,
+          ),
+        ];
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('ภารกิจและเหรียญรางวัล')),
+          body: StreamBuilder<QuestDay>(
+            stream: _questStream,
         builder: (_, snap) {
           final q = snap.data ?? QuestDay(dateKey: FirestoreService.todayDateKey());
           final dailyQuests = [
@@ -132,7 +147,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                 child: Row(
                   children: [
                     LexiMascot(
-                      outfit: widget.profile.equippedLexiOutfit,
+                      outfit: liveProfile.equippedLexiOutfit,
                       size: 56,
                       cheer: true,
                     ),
@@ -142,7 +157,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'เลเวล ${widget.profile.level} · ${widget.profile.xp} XP',
+                            'เลเวล ${liveProfile.level} · ${liveProfile.xp} XP',
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
@@ -156,7 +171,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'อีก ${100 - xpInLevel} XP เพื่อขึ้นเลเวล ${widget.profile.level + 1}',
+                            'อีก ${100 - xpInLevel} XP เพื่อขึ้นเลเวล ${liveProfile.level + 1}',
                             style: TextStyle(color: c.mutedInk, fontSize: 12),
                           ),
                         ],
@@ -292,6 +307,8 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
           );
         },
       ),
+    );
+      },
     );
   }
 }

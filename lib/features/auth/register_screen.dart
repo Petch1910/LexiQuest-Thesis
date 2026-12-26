@@ -25,6 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _pdpaAccepted = false;
   bool _guardianVerified = false;
+  bool _obscurePass = true;
   bool _loading = false;
   String? _error;
 
@@ -85,6 +86,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'email-already-in-use' => 'อีเมลนี้ถูกใช้งานแล้ว',
           'weak-password' => 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
           'invalid-email' => 'รูปแบบอีเมลไม่ถูกต้อง',
+          'network-request-failed' =>
+            'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบสัญญาณแล้วลองใหม่',
           _ => 'สร้างบัญชีไม่สำเร็จ (${e.code})',
         };
       });
@@ -133,6 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ],
                 TextFormField(
                   controller: _nameCtrl,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'ชื่อที่แสดง',
                     prefixIcon: Icon(Icons.person_outline),
@@ -144,6 +148,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'อีเมล',
                     prefixIcon: Icon(Icons.email_outlined),
@@ -155,10 +161,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _passCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
+                  obscureText: _obscurePass,
+                  autofillHints: const [AutofillHints.newPassword],
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
                     labelText: 'รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)',
-                    prefixIcon: Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePass ? 'แสดงรหัสผ่าน' : 'ซ่อนรหัสผ่าน',
+                      onPressed: () =>
+                          setState(() => _obscurePass = !_obscurePass),
+                      icon: Icon(
+                        _obscurePass ? Icons.visibility : Icons.visibility_off,
+                      ),
+                    ),
                   ),
                   validator: (v) => (v == null || v.length < 6)
                       ? 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'
@@ -185,7 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 AppCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(8, 8, 12, 6),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -194,18 +210,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onChanged: (v) =>
                             setState(() => _pdpaAccepted = v ?? false),
                         controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        titleAlignment: ListTileTitleAlignment.top,
                         title: const Text(
-                          'ยินยอมนโยบายความเป็นส่วนตัว (พ.ร.บ. PDPA)',
+                          'ยินยอมนโยบายความเป็นส่วนตัว (PDPA)',
                           style: TextStyle(
                               fontWeight: FontWeight.w700, fontSize: 13),
                         ),
-                        subtitle: Text(
-                          'อนุญาตให้เก็บข้อมูลสถิติการฝึกคำศัพท์เพื่อการเรียนรู้และงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีถาวรได้ทุกเมื่อในหน้าตั้งค่า',
-                          style: TextStyle(color: c.mutedInk, fontSize: 12),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            'อนุญาตให้เก็บข้อมูลสถิติการฝึกคำศัพท์เพื่อการเรียนรู้และงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีถาวรได้ทุกเมื่อในหน้าตั้งค่า',
+                            style: TextStyle(color: c.mutedInk, fontSize: 12),
+                          ),
                         ),
                       ),
-                      Align(
-                        alignment: Alignment.centerRight,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 40),
                         child: TextButton.icon(
                           onPressed: () => showPdpaPrivacyNotice(context),
                           icon: const Icon(Icons.description_outlined, size: 16),

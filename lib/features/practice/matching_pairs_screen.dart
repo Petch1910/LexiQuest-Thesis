@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
 import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
@@ -94,6 +95,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
     final isPair = first.word.id == tile.word.id && first.isTerm != tile.isTerm;
 
     if (isPair) {
+      if (!context.lexi.reduceMotion) HapticFeedback.lightImpact();
       widget.coordinator.recordAnswer(
         word: tile.word,
         rating: fsrs.Rating.good,
@@ -111,6 +113,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
         _finish();
       }
     } else {
+      if (!context.lexi.reduceMotion) HapticFeedback.heavyImpact();
       widget.coordinator.recordAnswer(
         word: first.word,
         rating: fsrs.Rating.again,

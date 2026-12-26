@@ -396,11 +396,55 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.surface,
         indicatorColor: c.primary.withValues(alpha: 0.14),
-        labelTextStyle: WidgetStatePropertyAll(
-          textTheme.labelSmall?.copyWith(
-            color: c.ink,
-            fontWeight: FontWeight.w600,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? c.primary
+                : c.mutedInk,
           ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.labelSmall?.copyWith(
+            color: states.contains(WidgetState.selected) ? c.primary : c.ink,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w800
+                : FontWeight.w600,
+          ),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.primary,
+        linearTrackColor: c.border,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: c.surface,
+        selectedColor: c.primary,
+        checkmarkColor: c.onPrimary,
+        side: BorderSide(color: c.border),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: c.ink,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: c.onPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? c.primary : c.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? c.onPrimary : c.ink,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? c.onPrimary : c.ink,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: c.border)),
         ),
       ),
     );
