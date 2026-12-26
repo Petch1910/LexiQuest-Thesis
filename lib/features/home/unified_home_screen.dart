@@ -178,13 +178,24 @@ class UnifiedHomeScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                Text(
-                  '🔥 ${profile.streakDays} วัน',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: c.warning,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 16,
+                      color: c.warning,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      '${profile.streakDays} วัน',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: c.warning,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -425,12 +436,14 @@ class UnifiedHomeScreen extends StatelessWidget {
                 subtitle: wrongCount > 0
                     ? '6 โหมดฝึก · ซ่อม $wrongCount คำ'
                     : '6 โหมดฝึก · แบบทดสอบ',
+                accent: c.primary,
                 onTap: () => onSwitchTab(2),
               ),
               _BentoCard(
                 icon: Icons.emoji_events_outlined,
                 title: 'ภารกิจ & เหรียญ',
                 subtitle: 'Lv.${profile.level} · ${profile.xp} XP',
+                accent: c.warning,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => QuestsBadgesScreen(
@@ -445,6 +458,7 @@ class UnifiedHomeScreen extends StatelessWidget {
                 icon: Icons.storefront_outlined,
                 title: 'ร้านค้ารางวัล',
                 subtitle: '${profile.spendablePoints} แต้มใช้แลก',
+                accent: c.correct,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => RewardShopScreen(
@@ -468,16 +482,20 @@ class _BentoCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.accent,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
+    final tint = accent ?? c.primary;
+    final isDark = c.brightness == Brightness.dark;
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(12),
@@ -486,13 +504,13 @@ class _BentoCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: c.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: tint.withValues(alpha: isDark ? 0.22 : 0.14),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(icon, color: c.primary, size: 20),
+            child: Icon(icon, color: tint, size: 22),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

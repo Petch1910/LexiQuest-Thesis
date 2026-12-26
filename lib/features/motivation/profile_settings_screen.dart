@@ -186,16 +186,30 @@ class ProfileSettingsScreen extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
-            childAspectRatio: 2.3,
+            childAspectRatio: 2.1,
             children: [
-              _MiniStat(label: 'คำในคลัง', value: '${words.length} คำ'),
-              _MiniStat(label: 'สตรีคต่อเนื่อง', value: '${profile.streakDays} วัน'),
               _MiniStat(
-                label: 'คะแนนวิจัยสะสม',
+                icon: Icons.menu_book_rounded,
+                accent: c.primary,
+                label: 'คำในคลัง',
+                value: '${words.length} คำ',
+              ),
+              _MiniStat(
+                icon: Icons.local_fire_department_rounded,
+                accent: c.warning,
+                label: 'สตรีคต่อเนื่อง',
+                value: '${profile.streakDays} วัน',
+              ),
+              _MiniStat(
+                icon: Icons.verified_outlined,
+                accent: c.correct,
+                label: 'คะแนนสะสมทั้งหมด',
                 value: '${profile.cumulativeScore}',
               ),
               _MiniStat(
-                label: 'แต้มใช้แลก',
+                icon: Icons.stars_rounded,
+                accent: c.primary,
+                label: 'คะแนนสำหรับแลกรางวัล',
                 value: '${profile.spendablePoints}',
               ),
             ],
@@ -384,24 +398,58 @@ class ProfileSettingsScreen extends StatelessWidget {
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({required this.label, required this.value});
+  const _MiniStat({
+    required this.icon,
+    required this.accent,
+    required this.label,
+    required this.value,
+  });
 
+  final IconData icon;
+  final Color accent;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
+    final isDark = c.brightness == Brightness.dark;
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Row(
         children: [
-          Text(label, style: TextStyle(color: c.mutedInk, fontSize: 11)),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: isDark ? 0.22 : 0.14),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, color: accent, size: 18),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: c.mutedInk, fontSize: 10),
+                ),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

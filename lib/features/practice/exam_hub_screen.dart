@@ -135,10 +135,11 @@ class ExamHubScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('คลังแบบฝึกและทดสอบ')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
         children: [
           // Wrong-Word Clinic
           AppCard(
+            padding: const EdgeInsets.all(12),
             color: wrongWords.isEmpty ? c.surface : c.errorBg,
             onTap: wrongWords.isEmpty
                 ? null
@@ -153,9 +154,9 @@ class ExamHubScreen extends StatelessWidget {
                 Icon(
                   Icons.healing_rounded,
                   color: wrongWords.isEmpty ? c.mutedInk : c.error,
-                  size: 28,
+                  size: 26,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,6 +165,7 @@ class ExamHubScreen extends StatelessWidget {
                         'คลินิกซ่อมคำผิด (${wrongWords.length} คำ)',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
+                          fontSize: 14,
                           color: wrongWords.isEmpty ? c.ink : c.error,
                         ),
                       ),
@@ -171,7 +173,9 @@ class ExamHubScreen extends StatelessWidget {
                         wrongWords.isEmpty
                             ? 'ยอดเยี่ยม! ไม่มีคำที่เคยตอบผิดค้างอยู่'
                             : 'แตะเพื่อซ่อมคำที่เคยจำพลาดทันที',
-                        style: TextStyle(color: c.mutedInk, fontSize: 12),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: c.mutedInk, fontSize: 11),
                       ),
                     ],
                   ),
@@ -180,30 +184,35 @@ class ExamHubScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           // Pre-test / Post-test Research Assessment Card (Server Timestamp 168h Lock)
           AppCard(
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.science_outlined, color: c.primary),
+                    Icon(Icons.science_outlined, color: c.primary, size: 20),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
                         'แบบทดสอบวัดผลวิจัย (Pre-test / Post-test)',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   'คะแนนส่วนนี้แยกอิสระจากระบบทบทวนคำศัพท์ · แบบทดสอบหลังเรียน (Post-test) จะปลดล็อกเมื่อครบ 7 วัน (168 ชั่วโมง) ตามเวลาจากระบบกลาง',
-                  style: TextStyle(color: c.mutedInk, fontSize: 12),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: c.mutedInk, fontSize: 11),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -276,7 +285,7 @@ class ExamHubScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             'โหมดฝึกปฏิบัติ 6 รูปแบบ',
             style: TextStyle(
@@ -285,49 +294,63 @@ class ExamHubScreen extends StatelessWidget {
               fontSize: 14,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.35,
+            childAspectRatio: 1.32,
             children: [
               _ModeCard(
                 icon: Icons.style_rounded,
                 title: 'แฟลชการ์ด 3D',
                 subtitle: 'ทบทวนคำศัพท์ด้วยระบบ FSRS',
+                accent: c.primary,
+                metaTag: '~1 น. · +10',
                 onTap: () => _launchMode(context, PracticeMode.flashcard),
               ),
               _ModeCard(
                 icon: Icons.quiz_outlined,
                 title: 'ทดสอบความหมาย',
                 subtitle: 'เลือกความหมายจาก 4 ตัวเลือก',
+                accent: c.correct,
+                metaTag: '~2 น. · +15',
                 onTap: () => _launchMode(context, PracticeMode.meaningQuiz),
               ),
               _ModeCard(
                 icon: Icons.hearing_rounded,
                 title: 'ฟังและสะกดคำ',
                 subtitle: 'ฟังเสียงและฝึกสะกดคำศัพท์',
+                accent: c.brightness == Brightness.dark
+                    ? const Color(0xFFA78BFA)
+                    : const Color(0xFF7C3AED),
+                metaTag: '~2 น. · +20',
                 onTap: () => _launchMode(context, PracticeMode.audioDictation),
               ),
               _ModeCard(
                 icon: Icons.grid_view_rounded,
                 title: 'จับคู่ 3 หัวใจ',
                 subtitle: 'จับคู่คำศัพท์ภาษาอังกฤษกับไทย',
+                accent: c.error,
+                metaTag: '~1 น. · +20',
                 onTap: () => _launchMode(context, PracticeMode.matchingPairs),
               ),
               _ModeCard(
                 icon: Icons.mic_rounded,
                 title: 'ฝึกพูดออกเสียง',
                 subtitle: 'ฝึกออกเสียงผ่านไมโครโฟน',
+                accent: c.warning,
+                metaTag: '~2 น. · +20',
                 onTap: () => _launchMode(context, PracticeMode.speakPractice),
               ),
               _ModeCard(
                 icon: Icons.view_carousel_outlined,
                 title: 'เรียงประโยค A1',
                 subtitle: 'เรียงคำศัพท์ให้เป็นประโยคสมบูรณ์',
+                accent: c.memL4,
+                metaTag: '~3 น. · +25',
                 onTap: () => _launchMode(context, PracticeMode.sentenceBuilder),
               ),
             ],
@@ -349,37 +372,82 @@ class _ModeCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.accent,
+    required this.metaTag,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final Color accent;
+  final String metaTag;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
+    final isDark = c.brightness == Brightness.dark;
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Icon(icon, color: c.primary, size: 24),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: isDark ? 0.22 : 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 24),
+              ),
+              const Spacer(),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.canvas,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: c.border),
+                  ),
+                  child: Text(
+                    metaTag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: c.mutedInk,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: c.mutedInk, fontSize: 11),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: c.mutedInk, fontSize: 11),
+              ),
+            ],
           ),
         ],
       ),

@@ -57,19 +57,28 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
         if (batch.length == 6) break;
       }
     }
+    final enTiles = batch
+        .map((w) => _PairTile(
+              tileId: 'en_${w.id}',
+              word: w,
+              text: w.term,
+              isTerm: true,
+            ))
+        .toList()
+      ..shuffle(_rng);
+    final thTiles = batch
+        .map((w) => _PairTile(
+              tileId: 'th_${w.id}',
+              word: w,
+              text: w.meaningTh,
+              isTerm: false,
+            ))
+        .toList()
+      ..shuffle(_rng);
+    // Keep English on the left column and Thai on the right column for faster scanning
     _tiles = [
-      ...batch.map(
-        (w) => _PairTile(tileId: 'en_${w.id}', word: w, text: w.term, isTerm: true),
-      ),
-      ...batch.map(
-        (w) => _PairTile(
-          tileId: 'th_${w.id}',
-          word: w,
-          text: w.meaningTh,
-          isTerm: false,
-        ),
-      ),
-    ]..shuffle(_rng);
+      for (var i = 0; i < batch.length; i++) ...[enTiles[i], thTiles[i]],
+    ];
 
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _elapsedSec++);
@@ -201,24 +210,95 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
                   ),
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'จับคู่แล้ว ${_matchedTileIds.length ~/ 2}/${_tiles.length ~/ 2} คู่',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: c.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'แตะคำอังกฤษคู่กับความหมายไทย',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, color: c.mutedInk),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: _tiles.isEmpty
+                          ? 0
+                          : _matchedTileIds.length / _tiles.length,
+                      minHeight: 6,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'EN · คำศัพท์',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: c.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'TH · ความหมาย',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: c.mutedInk,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  mainAxisExtent: 68,
+                  mainAxisExtent: 76,
                 ),
                 itemCount: _tiles.length,
                 itemBuilder: (_, i) {
                   final tile = _tiles[i];
                   final matched = _matchedTileIds.contains(tile.tileId);
                   final selected = _firstPicked?.tileId == tile.tileId;
+                  final isDark = c.brightness == Brightness.dark;
+                  final baseBg = tile.isTerm
+                      ? c.primary.withValues(alpha: isDark ? 0.14 : 0.06)
+                      : c.surface;
 
                   final bg = matched
                       ? c.correctBg
-                      : (selected ? c.primary.withValues(alpha: 0.14) : c.surface);
+                      : (selected ? c.primary.withValues(alpha: 0.16) : baseBg);
                   final border = matched
                       ? c.correct
                       : (selected ? c.primary : c.border);

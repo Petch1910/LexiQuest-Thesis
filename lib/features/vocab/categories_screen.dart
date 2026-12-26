@@ -237,11 +237,6 @@ class CategoriesScreen extends StatelessWidget {
             ),
             icon: const Icon(Icons.add_box_outlined),
           ),
-          IconButton(
-            tooltip: 'สร้างหมวดหมู่',
-            onPressed: () => _openCategoryModal(context),
-            icon: const Icon(Icons.create_new_folder_outlined),
-          ),
         ],
       ),
       body: ListView(

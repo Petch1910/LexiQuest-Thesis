@@ -84,7 +84,7 @@ class AnalyticsScreen extends StatelessWidget {
               const SizedBox(width: 8),
               _KpiTile(
                 label: 'เวลาเฉลี่ย/คำ',
-                value: '${avgSec.toStringAsFixed(1)}s',
+                value: '${avgSec.toStringAsFixed(1)} วิ',
                 color: c.warning,
               ),
             ],
@@ -143,15 +143,32 @@ class AnalyticsScreen extends StatelessWidget {
                         )
                       : BarChart(
                           BarChartData(
-                            maxY: maxLevelCount + 1,
+                            maxY: maxLevelCount * 1.25 + 1,
                             gridData: const FlGridData(show: false),
                             borderData: FlBorderData(show: false),
                             titlesData: FlTitlesData(
                               leftTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
                               ),
-                              topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false),
+                              topTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 22,
+                                  getTitlesWidget: (v, _) {
+                                    final idx = v.toInt();
+                                    if (idx < 0 || idx > 4) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Text(
+                                      '${levelCounts[idx]}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: c.ink,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                               rightTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
@@ -215,15 +232,34 @@ class AnalyticsScreen extends StatelessWidget {
                         )
                       : BarChart(
                           BarChartData(
-                            maxY: max7 + 2,
+                            maxY: max7 * 1.25 + 1,
                             gridData: const FlGridData(show: false),
                             borderData: FlBorderData(show: false),
                             titlesData: FlTitlesData(
                               leftTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),
                               ),
-                              topTitles: const AxisTitles(
-                                sideTitles: SideTitles(showTitles: false),
+                              topTitles: AxisTitles(
+                                sideTitles: SideTitles(
+                                  showTitles: true,
+                                  reservedSize: 22,
+                                  getTitlesWidget: (v, _) {
+                                    final idx = v.toInt();
+                                    if (idx < 0 ||
+                                        idx > 6 ||
+                                        last7[idx].count == 0) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Text(
+                                      '${last7[idx].count}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        color: c.primary,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                               rightTitles: const AxisTitles(
                                 sideTitles: SideTitles(showTitles: false),

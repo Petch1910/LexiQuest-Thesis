@@ -154,7 +154,7 @@ void main() {
     expect(find.text('ธีม'), findsOneWidget);
     expect(find.text('ชุด Lexi'), findsOneWidget);
     expect(find.text('ตัวช่วย'), findsOneWidget);
-    expect(find.text('เกียรติยศ ⭐'), findsOneWidget);
+    expect(find.text('เกียรติยศ'), findsOneWidget);
     expect(find.textContaining('กรุณาเชื่อมต่ออินเทอร์เน็ต'), findsOneWidget);
 
     // Buy buttons must be disabled offline

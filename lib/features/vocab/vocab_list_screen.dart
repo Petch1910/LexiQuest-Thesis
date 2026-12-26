@@ -255,7 +255,14 @@ class _VocabListScreenState extends State<VocabListScreen> {
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('ปักหมุด ★'),
+                  avatar: Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: _filter == _VocabFilter.pinned
+                        ? c.onPrimary
+                        : c.warning,
+                  ),
+                  label: const Text('ปักหมุด'),
                   selected: _filter == _VocabFilter.pinned,
                   onSelected: (_) =>
                       setState(() => _filter = _VocabFilter.pinned),
@@ -270,7 +277,36 @@ class _VocabListScreenState extends State<VocabListScreen> {
             ),
           ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                ...List.generate(
+                  5,
+                  (i) => Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(right: 3),
+                    decoration: BoxDecoration(
+                      color: c.memoryColor(i + 1),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'จุด 1–5 ข้างคำศัพท์แสดงระดับความจำ FSRS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, color: c.mutedInk),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
           Expanded(
             child: ValueListenableBuilder<Set<String>>(
               valueListenable: fs.pendingSoftDeleteIds,

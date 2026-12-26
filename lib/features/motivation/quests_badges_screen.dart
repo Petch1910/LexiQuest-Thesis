@@ -101,25 +101,25 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
         final badges = [
           (
             title: 'ก้าวแรกสู่การเรียนรู้',
-            desc: 'สะสมคำศัพท์ในคลังอย่างน้อย 10 คำ',
+            desc: 'สะสมครบ 10 คำในคลัง',
             unlocked: widget.words.length >= 10,
             icon: Icons.auto_awesome_rounded,
           ),
           (
             title: 'ความสม่ำเสมอ 7 วัน',
-            desc: 'ฝึกทบทวนต่อเนื่องครบ 7 วัน',
+            desc: 'ทบทวนต่อเนื่อง 7 วัน',
             unlocked: liveProfile.streakDays >= 7,
             icon: Icons.local_fire_department_rounded,
           ),
           (
             title: 'ผู้พิชิตความจำระยะยาว',
-            desc: 'จำคำศัพท์ระดับ 5 ได้อย่างน้อย 5 คำ',
+            desc: 'จำแม่นระดับ 5 ครบ 5 คำ',
             unlocked: masteredL5 >= 5,
             icon: Icons.psychology_rounded,
           ),
           (
             title: 'นักสะสมคลังคำศัพท์',
-            desc: 'สะสมคำศัพท์ในคลังครบ 50 คำ',
+            desc: 'สะสมครบ 50 คำในคลัง',
             unlocked: widget.words.length >= 50,
             icon: Icons.workspace_premium_rounded,
           ),
@@ -248,22 +248,69 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                               '${dq.progress}/${dq.target}',
                               style: TextStyle(color: c.mutedInk, fontSize: 12),
                             ),
-                            FilledButton(
-                              onPressed: (done && !claimed && !_claiming.contains(dq.id))
-                                  ? () => _claim(
-                                        q,
-                                        questId: dq.id,
-                                        rewardPts: dq.pts,
-                                        rewardXp: dq.xp,
-                                        isOnline: isOnline,
-                                      )
-                                  : null,
-                              child: Text(
-                                claimed
-                                    ? 'รับแล้ว ✓'
-                                    : (done ? 'รับรางวัล' : 'กำลังทำ'),
+                            if (claimed)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.correctBg,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.check_rounded,
+                                      size: 14,
+                                      color: c.correct,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'รับแล้ว',
+                                      style: TextStyle(
+                                        color: c.correct,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else if (done)
+                              FilledButton(
+                                onPressed: _claiming.contains(dq.id)
+                                    ? null
+                                    : () => _claim(
+                                          q,
+                                          questId: dq.id,
+                                          rewardPts: dq.pts,
+                                          rewardXp: dq.xp,
+                                          isOnline: isOnline,
+                                        ),
+                                child: const Text('รับรางวัล'),
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.canvas,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: c.border),
+                                ),
+                                child: Text(
+                                  'กำลังทำ',
+                                  style: TextStyle(
+                                    color: c.mutedInk,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ],
@@ -283,7 +330,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.35,
+                childAspectRatio: 1.05,
                 children: badges
                     .map(
                       (b) => AppCard(
@@ -292,21 +339,39 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              b.icon,
-                              size: 28,
-                              color: b.unlocked ? c.correct : c.mutedInk,
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: b.unlocked
+                                    ? c.correct.withValues(alpha: 0.16)
+                                    : c.canvas,
+                                border: Border.all(
+                                  color: b.unlocked
+                                      ? c.correct.withValues(alpha: 0.35)
+                                      : c.border,
+                                ),
+                              ),
+                              child: Icon(
+                                b.icon,
+                                size: 22,
+                                color: b.unlocked ? c.correct : c.mutedInk,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               b.title,
                               textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
                                 color: b.unlocked ? c.correct : c.ink,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               b.desc,
                               textAlign: TextAlign.center,

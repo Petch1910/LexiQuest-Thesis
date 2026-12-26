@@ -263,18 +263,30 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
             ),
             const SizedBox(height: 22),
             Center(
-              child: SizedBox(
-                width: 88,
-                height: 88,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: const CircleBorder(),
-                    backgroundColor: speech.isListening ? c.error : c.primary,
-                  ),
-                  onPressed: _toggleListen,
-                  child: Icon(
-                    speech.isListening ? Icons.stop_rounded : Icons.mic_rounded,
-                    size: 36,
+              child: Container(
+                width: 108,
+                height: 108,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (speech.isListening ? c.error : c.primary)
+                      .withValues(alpha: 0.14),
+                ),
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: const CircleBorder(),
+                      backgroundColor: speech.isListening ? c.error : c.primary,
+                    ),
+                    onPressed: _toggleListen,
+                    child: Icon(
+                      speech.isListening
+                          ? Icons.stop_rounded
+                          : Icons.mic_rounded,
+                      size: 34,
+                    ),
                   ),
                 ),
               ),

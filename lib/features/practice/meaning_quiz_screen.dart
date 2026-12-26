@@ -223,20 +223,29 @@ class _MeaningQuizScreenState extends State<MeaningQuizScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            ..._choices.map((opt) {
+            ...List.generate(_choices.length, (idx) {
+              final opt = _choices[idx];
+              const letters = ['A', 'B', 'C', 'D'];
+              final letter = idx < letters.length ? letters[idx] : '${idx + 1}';
               final isEliminated = _eliminated.contains(opt);
               Color bg = c.surface;
               Color border = c.border;
               Color fg = isEliminated ? c.mutedInk : c.ink;
+              Color badgeBg = c.canvas;
+              Color badgeFg = isEliminated ? c.mutedInk : c.primary;
               if (answered && !coord.isAssessment) {
                 if (opt == word.meaningTh) {
                   bg = c.correctBg;
                   border = c.correct;
                   fg = c.correct;
+                  badgeBg = c.correct;
+                  badgeFg = c.onPrimary;
                 } else if (opt == _selected) {
                   bg = c.errorBg;
                   border = c.error;
                   fg = c.error;
+                  badgeBg = c.error;
+                  badgeFg = c.onPrimary;
                 }
               }
               return Padding(
@@ -248,21 +257,48 @@ class _MeaningQuizScreenState extends State<MeaningQuizScreen> {
                     opacity: isEliminated ? 0.35 : 1.0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 15,
+                        horizontal: 14,
+                        vertical: 13,
                       ),
                       decoration: BoxDecoration(
                         color: bg,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: border, width: 1.4),
                       ),
-                      child: Text(
-                        opt,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: fg,
-                        ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: badgeBg,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: border.withValues(alpha: 0.5),
+                              ),
+                            ),
+                            child: Text(
+                              letter,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                                color: badgeFg,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              opt,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                color: fg,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

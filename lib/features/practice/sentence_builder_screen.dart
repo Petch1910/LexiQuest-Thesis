@@ -204,7 +204,18 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                       ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                _PosDotLegend(color: c.primary, label: 'คำนาม'),
+                _PosDotLegend(color: c.correct, label: 'กริยา'),
+                _PosDotLegend(color: c.warning, label: 'คุณศัพท์'),
+                _PosDotLegend(color: c.mutedInk, label: 'อื่นๆ'),
+              ],
+            ),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -244,21 +255,49 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _isCorrect == null
-                  ? (_bank.isEmpty && _placed.isNotEmpty ? _checkSentence : null)
-                  : _goNext,
-              child: Text(
-                _isCorrect == null
-                    ? 'ตรวจประโยค'
-                    : 'ข้อถัดไป (${coord.currentIndex + 1}/${coord.total}) →',
-              ),
-            ),
           ],
         ),
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+          child: FilledButton(
+            onPressed: _isCorrect == null
+                ? (_bank.isEmpty && _placed.isNotEmpty ? _checkSentence : null)
+                : _goNext,
+            child: Text(
+              _isCorrect == null
+                  ? 'ตรวจประโยค'
+                  : 'ข้อถัดไป (${coord.currentIndex + 1}/${coord.total}) →',
+            ),
+          ),
+        ),
+      ),
     ),
+    );
+  }
+}
+
+class _PosDotLegend extends StatelessWidget {
+  const _PosDotLegend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.lexi;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(label, style: TextStyle(fontSize: 11, color: c.mutedInk)),
+      ],
     );
   }
 }

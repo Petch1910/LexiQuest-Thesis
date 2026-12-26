@@ -216,7 +216,14 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                     ),
                     const SizedBox(width: 6),
                     ChoiceChip(
-                      label: const Text('เกียรติยศ ⭐'),
+                      avatar: Icon(
+                        Icons.star_rounded,
+                        size: 16,
+                        color: _filter == ShopCategory.honor
+                            ? c.onPrimary
+                            : c.warning,
+                      ),
+                      label: const Text('เกียรติยศ'),
                       selected: _filter == ShopCategory.honor,
                       onSelected: (_) =>
                           setState(() => _filter = ShopCategory.honor),

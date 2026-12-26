@@ -223,25 +223,72 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                       ),
                 ),
                 const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    OutlinedButton.icon(
-                      onPressed: () => speech.speak(_word.term, accent: 'en-US'),
-                      icon: const Icon(Icons.volume_up_rounded, size: 18),
-                      label: const Text('เสียง US'),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 10,
+                          ),
+                        ),
+                        onPressed: () =>
+                            speech.speak(_word.term, accent: 'en-US'),
+                        icon: const Icon(Icons.volume_up_rounded, size: 16),
+                        label: const Text(
+                          'เสียง US',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: () => speech.speak(_word.term, accent: 'en-GB'),
-                      icon: const Icon(Icons.volume_up_outlined, size: 18),
-                      label: const Text('เสียง UK'),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 10,
+                          ),
+                        ),
+                        onPressed: () =>
+                            speech.speak(_word.term, accent: 'en-GB'),
+                        icon: const Icon(Icons.volume_up_outlined, size: 16),
+                        label: const Text(
+                          'เสียง UK',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          speech.speak(_word.term, accent: 'en-US', rate: 0.35),
-                      icon: const Icon(Icons.slow_motion_video_rounded, size: 18),
-                      label: const Text('ช้า 0.8x'),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 10,
+                          ),
+                        ),
+                        onPressed: () => speech.speak(
+                          _word.term,
+                          accent: 'en-US',
+                          rate: 0.35,
+                        ),
+                        icon: const Icon(
+                          Icons.slow_motion_video_rounded,
+                          size: 16,
+                        ),
+                        label: const Text(
+                          'ช้า 0.8x',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
                     ),
                   ],
                 ),
