@@ -76,5 +76,50 @@ void main() {
           .get();
       expect(oldSnap.data()!['deletedAt'], isNotNull);
     });
+
+    test('deleteCategory chunks >500 word soft-deletes cleanly', () async {
+      final db = FakeFirebaseFirestore();
+      final service = FirestoreService(firestore: db);
+      addTearDown(service.dispose);
+
+      final catId = await service.upsertCategory(
+        'u1',
+        name: 'BulkCat',
+        iconKey: 'folder',
+        colorHex: '#4F46E5',
+      );
+      for (var start = 0; start < 520; start += 400) {
+        final batch = db.batch();
+        final end = start + 400 < 520 ? start + 400 : 520;
+        for (var i = start; i < end; i++) {
+          final ref =
+              db.collection('users').doc('u1').collection('words').doc('w$i');
+          batch.set(ref, {
+            'term': 'word$i',
+            'meaningTh': 'คำ$i',
+            'categoryId': catId,
+            'fsrsCard': <String, dynamic>{},
+            'memoryLevel': 1,
+            'deletedAt': null,
+          });
+        }
+        await batch.commit();
+      }
+
+      await service.deleteCategory('u1', catId);
+
+      final cats = await service.watchCategories('u1').first;
+      final activeWords = await service.watchWords('u1').first;
+      expect(cats, isEmpty);
+      expect(activeWords, isEmpty);
+
+      final rawSnap = await db
+          .collection('users')
+          .doc('u1')
+          .collection('words')
+          .doc('w519')
+          .get();
+      expect(rawSnap.data()!['deletedAt'], isNotNull);
+    });
   });
 }

@@ -75,6 +75,7 @@ class FirestoreService {
   /// Tombstone Wins: filters out any category where `deletedAt != null`.
   Stream<List<CategoryItem>> watchCategories(String uid) => _userDoc(uid)
       .collection('categories')
+      .where('deletedAt', isNull: true)
       .snapshots()
       .map((snap) => snap.docs
           .map((d) => CategoryItem.fromMap(d.id, d.data()))
@@ -84,16 +85,24 @@ class FirestoreService {
 
   /// Tombstone Wins: filters out any word where `deletedAt != null`.
   Stream<List<VocabCard>> watchWords(String uid, {String? categoryId}) =>
-      _userDoc(uid).collection('words').snapshots().map((snap) => snap.docs
-          .map((d) => VocabCard.fromMap(d.id, d.data()))
-          .where((w) =>
-              w.deletedAt == null &&
-              (categoryId == null || w.categoryId == categoryId))
-          .toList()
-        ..sort((a, b) => a.term.toLowerCase().compareTo(b.term.toLowerCase())));
+      _userDoc(uid)
+          .collection('words')
+          .where('deletedAt', isNull: true)
+          .snapshots()
+          .map((snap) => snap.docs
+              .map((d) => VocabCard.fromMap(d.id, d.data()))
+              .where((w) =>
+                  w.deletedAt == null &&
+                  (categoryId == null || w.categoryId == categoryId))
+              .toList()
+            ..sort((a, b) =>
+                a.term.toLowerCase().compareTo(b.term.toLowerCase())));
 
   Future<List<VocabCard>> fetchActiveWords(String uid) async {
-    final snap = await _userDoc(uid).collection('words').get();
+    final snap = await _userDoc(uid)
+        .collection('words')
+        .where('deletedAt', isNull: true)
+        .get();
     return snap.docs
         .map((d) => VocabCard.fromMap(d.id, d.data()))
         .where((w) => w.deletedAt == null)
@@ -255,18 +264,25 @@ class FirestoreService {
   }
 
   Future<void> deleteCategory(String uid, String categoryId) async {
-    final batch = _db.batch();
-    batch.update(_userDoc(uid).collection('categories').doc(categoryId), {
-      'deletedAt': FieldValue.serverTimestamp(),
-    });
     final wordsSnap = await _userDoc(uid)
         .collection('words')
         .where('categoryId', isEqualTo: categoryId)
         .get();
-    for (final d in wordsSnap.docs) {
-      batch.update(d.reference, {'deletedAt': FieldValue.serverTimestamp()});
+    final refs = <DocumentReference<Map<String, dynamic>>>[
+      _userDoc(uid).collection('categories').doc(categoryId),
+      ...wordsSnap.docs.map((d) => d.reference),
+    ];
+    for (var i = 0; i < refs.length; i += 400) {
+      final batch = _db.batch();
+      final end = (i + 400 < refs.length) ? i + 400 : refs.length;
+      for (var j = i; j < end; j++) {
+        batch.update(refs[j], {
+          'deletedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      await batch.commit();
     }
-    await batch.commit();
   }
 
   /// Always mints a fresh UUID v4 `docId` so re-adding a previously deleted word
@@ -411,7 +427,58 @@ class FirestoreService {
     required String mode,
     required int elapsedSeconds,
     required bool canCollectTelemetry,
+    UserProfile? currentProfile,
   }) async {
+    // Compute streak/level from passed profile or local-cache-friendly read
+    // so the entire session commits atomically in ONE offline-safe WriteBatch.
+    final int curXp;
+    final int curStreak;
+    final int curShields;
+    final String? lastDate;
+    final int? curBest;
+    if (currentProfile != null) {
+      curXp = currentProfile.xp;
+      curStreak = currentProfile.streakDays;
+      curShields = currentProfile.streakShieldCount;
+      lastDate = currentProfile.lastStudyDate;
+      curBest = currentProfile.bestSessionSeconds;
+    } else {
+      final snap = await _userDoc(uid).get();
+      final data = snap.data() ?? const <String, dynamic>{};
+      curXp = (data['xp'] as num?)?.toInt() ?? 0;
+      curStreak = (data['streakDays'] as num?)?.toInt() ?? 0;
+      curShields = (data['streakShieldCount'] as num?)?.toInt() ?? 0;
+      lastDate = data['lastStudyDate'] as String?;
+      curBest = (data['bestSessionSeconds'] as num?)?.toInt();
+    }
+
+    final today = todayDateKey();
+    final yesterday = todayDateKey(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final twoDaysAgo = todayDateKey(
+      DateTime.now().subtract(const Duration(days: 2)),
+    );
+    var nextShields = curShields;
+    final int nextStreak;
+    if (lastDate == today) {
+      nextStreak = curStreak == 0 ? 1 : curStreak;
+    } else if (lastDate == yesterday) {
+      nextStreak = curStreak + 1;
+    } else if (lastDate == twoDaysAgo && curShields > 0 && curStreak > 0) {
+      // Consume 1 streak shield purchased from Reward Shop to preserve streak
+      nextShields = curShields - 1;
+      nextStreak = curStreak + 1;
+    } else {
+      nextStreak = 1;
+    }
+
+    final nextXp = curXp + earnedXp;
+    final nextBest = (elapsedSeconds > 0 &&
+            (curBest == null || elapsedSeconds < curBest))
+        ? elapsedSeconds
+        : curBest;
+
     final batch = _db.batch();
 
     for (final c in updatedCards) {
@@ -435,7 +502,6 @@ class FirestoreService {
       );
     }
 
-    final today = todayDateKey();
     final questRef = _userDoc(uid).collection('quests').doc(today);
     final correctCount = logs.where((l) => l.isCorrect).length;
     batch.set(
@@ -459,62 +525,23 @@ class FirestoreService {
       });
     }
 
+    batch.set(
+      _userDoc(uid),
+      {
+        'cumulativeScore': FieldValue.increment(earnedPoints),
+        'spendablePoints': FieldValue.increment(earnedPoints),
+        'xp': FieldValue.increment(earnedXp),
+        'level': (nextXp ~/ 100) + 1,
+        'streakDays': nextStreak,
+        'streakShieldCount': nextShields,
+        'lastStudyDate': today,
+        'bestSessionSeconds': ?nextBest,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
+
     await batch.commit();
-
-    // Update profile streak, XP, level, PB, and dual currency atomically
-    await _db.runTransaction((tx) async {
-      final snap = await tx.get(_userDoc(uid));
-      final data = snap.data() ?? const <String, dynamic>{};
-      final curCum = (data['cumulativeScore'] as num?)?.toInt() ?? 0;
-      final curSpend = (data['spendablePoints'] as num?)?.toInt() ?? 0;
-      final curXp = (data['xp'] as num?)?.toInt() ?? 0;
-      final curStreak = (data['streakDays'] as num?)?.toInt() ?? 0;
-      final curShields = (data['streakShieldCount'] as num?)?.toInt() ?? 0;
-      final lastDate = data['lastStudyDate'] as String?;
-      final curBest = (data['bestSessionSeconds'] as num?)?.toInt();
-
-      final yesterday = todayDateKey(
-        DateTime.now().subtract(const Duration(days: 1)),
-      );
-      final twoDaysAgo = todayDateKey(
-        DateTime.now().subtract(const Duration(days: 2)),
-      );
-      var nextShields = curShields;
-      final int nextStreak;
-      if (lastDate == today) {
-        nextStreak = curStreak == 0 ? 1 : curStreak;
-      } else if (lastDate == yesterday) {
-        nextStreak = curStreak + 1;
-      } else if (lastDate == twoDaysAgo && curShields > 0 && curStreak > 0) {
-        // Consume 1 streak shield purchased from Reward Shop to preserve streak
-        nextShields = curShields - 1;
-        nextStreak = curStreak + 1;
-      } else {
-        nextStreak = 1;
-      }
-
-      final nextXp = curXp + earnedXp;
-      final nextBest = (elapsedSeconds > 0 &&
-              (curBest == null || elapsedSeconds < curBest))
-          ? elapsedSeconds
-          : curBest;
-
-      tx.set(
-        _userDoc(uid),
-        {
-          'cumulativeScore': curCum + earnedPoints,
-          'spendablePoints': curSpend + earnedPoints,
-          'xp': nextXp,
-          'level': (nextXp ~/ 100) + 1,
-          'streakDays': nextStreak,
-          'streakShieldCount': nextShields,
-          'lastStudyDate': today,
-          'bestSessionSeconds': ?nextBest,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
-    });
   }
 
   /// Strict Assessment Isolation: writes ONLY to `assessments/{kind}` and

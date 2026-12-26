@@ -213,6 +213,70 @@ void main() {
     expect(coord.correctCount, 1);
   });
 
+  testWidgets('Screen 16 Matching Pairs deduplicates duplicate meaningTh without unfair heart loss',
+      (tester) async {
+    final db = FakeFirebaseFirestore();
+    final fs = FirestoreService(firestore: db);
+    addTearDown(fs.dispose);
+
+    final dupWords = [
+      const VocabCard(
+        id: 'd1',
+        term: 'bag',
+        meaningTh: 'กระเป๋า',
+        categoryId: 'travel',
+        fsrsCard: {},
+        memoryLevel: 1,
+      ),
+      const VocabCard(
+        id: 'd2',
+        term: 'luggage',
+        meaningTh: 'กระเป๋า',
+        categoryId: 'travel',
+        fsrsCard: {},
+        memoryLevel: 1,
+      ),
+      const VocabCard(
+        id: 'd3',
+        term: 'ticket',
+        meaningTh: 'ตั๋ว',
+        categoryId: 'travel',
+        fsrsCard: {},
+        memoryLevel: 1,
+      ),
+    ];
+
+    final coord = ReviewSessionCoordinator(
+      uid: 'u1',
+      kind: SessionKind.practice,
+      mode: PracticeMode.matchingPairs,
+      words: dupWords,
+      allPoolWords: dupWords,
+      profile: _testProfile,
+      firestoreService: fs,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build('lumina_daylight'),
+        home: MatchingPairsScreen(coordinator: coord),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Only one Thai tile for 'กระเป๋า' is created (bag vs luggage deduped)
+    expect(find.text('กระเป๋า'), findsOneWidget);
+    expect(find.text('ตั๋ว'), findsOneWidget);
+
+    await tester.tap(find.text('bag'));
+    await tester.pump();
+    await tester.tap(find.text('กระเป๋า'));
+    await tester.pumpAndSettle();
+
+    expect(coord.correctCount, 1);
+    expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(3));
+  });
+
   testWidgets('Screen 17 Offline Sentence Builder works without network',
       (tester) async {
     final db = FakeFirebaseFirestore();

@@ -39,7 +39,7 @@ class MatchingPairsScreen extends StatefulWidget {
 class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
   final _rng = math.Random();
   late List<_PairTile> _tiles;
-  final Set<String> _matchedWordIds = {};
+  final Set<String> _matchedTileIds = {};
   _PairTile? _firstPicked;
   String? _mismatchBanner;
   int _hearts = 3;
@@ -49,7 +49,14 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
   @override
   void initState() {
     super.initState();
-    final batch = widget.coordinator.words.take(6).toList();
+    final seenMeanings = <String>{};
+    final batch = <VocabCard>[];
+    for (final w in widget.coordinator.words) {
+      if (seenMeanings.add(w.meaningTh.trim().toLowerCase())) {
+        batch.add(w);
+        if (batch.length == 6) break;
+      }
+    }
     _tiles = [
       ...batch.map(
         (w) => _PairTile(tileId: 'en_${w.id}', word: w, text: w.term, isTerm: true),
@@ -76,7 +83,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
   }
 
   void _tapTile(_PairTile tile) {
-    if (_matchedWordIds.contains(tile.word.id)) return;
+    if (_matchedTileIds.contains(tile.tileId)) return;
     if (_firstPicked == null) {
       setState(() {
         _firstPicked = tile;
@@ -92,7 +99,9 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
 
     // Instant match on 2nd tap — zero confirm button!
     final first = _firstPicked!;
-    final isPair = first.word.id == tile.word.id && first.isTerm != tile.isTerm;
+    final isPair = first.isTerm != tile.isTerm &&
+        (first.word.id == tile.word.id ||
+            first.word.meaningTh.trim() == tile.word.meaningTh.trim());
 
     if (isPair) {
       if (!context.lexi.reduceMotion) HapticFeedback.lightImpact();
@@ -103,13 +112,13 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
         subMode: 'matchingPairs',
       );
       setState(() {
-        _matchedWordIds.add(tile.word.id);
+        _matchedTileIds.add(first.tileId);
+        _matchedTileIds.add(tile.tileId);
         _firstPicked = null;
         _mismatchBanner = null;
       });
 
-      final uniqueBatch = _tiles.map((t) => t.word.id).toSet().length;
-      if (_matchedWordIds.length >= uniqueBatch) {
+      if (_matchedTileIds.length >= _tiles.length) {
         _finish();
       }
     } else {
@@ -204,7 +213,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
                 itemCount: _tiles.length,
                 itemBuilder: (_, i) {
                   final tile = _tiles[i];
-                  final matched = _matchedWordIds.contains(tile.word.id);
+                  final matched = _matchedTileIds.contains(tile.tileId);
                   final selected = _firstPicked?.tileId == tile.tileId;
 
                   final bg = matched

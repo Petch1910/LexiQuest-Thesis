@@ -225,8 +225,17 @@ class ExamHubScreen extends StatelessWidget {
                                 final fs = context.read<FirestoreService>();
                                 final serverNow = await fs.fetchServerNow(uid);
                                 if (!context.mounted) return;
-                                if (serverNow != null &&
-                                    !FirestoreService.canTakePostTest(
+                                if (serverNow == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อตรวจสอบเวลาจากระบบกลางก่อนเริ่ม Post-test',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (!FirestoreService.canTakePostTest(
                                       profile,
                                       serverNow: serverNow,
                                     )) {

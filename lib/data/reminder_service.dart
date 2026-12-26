@@ -14,7 +14,7 @@ class ReminderService {
   Future<void> init() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
-    // Default to Asia/Bangkok for KMUTNB Thai users; falls back safely if unavailable
+    // shortcut: Asia/Bangkok hardcoded for KMUTNB Thai cohort; upgrade to flutter_timezone for international users.
     try {
       tz.setLocalLocation(tz.getLocation('Asia/Bangkok'));
     } catch (_) {}

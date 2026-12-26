@@ -26,6 +26,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
   final _shareKey = GlobalKey();
   late final ConfettiController _confetti;
   String? _commitError;
+  bool _committing = true;
 
   @override
   void initState() {
@@ -36,6 +37,10 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
 
   Future<void> _initCommit() async {
     if (!mounted) return;
+    setState(() {
+      _committing = true;
+      _commitError = null;
+    });
     if (!context.lexi.reduceMotion && !widget.coordinator.isAssessment) {
       _confetti.play();
     }
@@ -43,6 +48,8 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
       await widget.coordinator.commitOnce();
     } catch (e) {
       if (mounted) setState(() => _commitError = e.toString());
+    } finally {
+      if (mounted) setState(() => _committing = false);
     }
   }
 
@@ -93,7 +100,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
       mode: PracticeMode.meaningQuiz,
       words: coord.wrongWords,
       allPoolWords: coord.allPoolWords,
-      profile: coord.profile,
+      profile: coord.updatedProfile,
       firestoreService: coord.firestoreService,
     );
     Navigator.of(context).pushReplacement(
@@ -130,7 +137,18 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
               if (_commitError != null) ...[
                 AppCard(
                   color: c.errorBg,
-                  child: Text(_commitError!, style: TextStyle(color: c.error)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_commitError!, style: TextStyle(color: c.error)),
+                      const SizedBox(height: 8),
+                      TextButton.icon(
+                        onPressed: _committing ? null : _initCommit,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('ลองบันทึกใหม่'),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -241,7 +259,7 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                     backgroundColor: c.error,
                     foregroundColor: c.onPrimary,
                   ),
-                  onPressed: _startWrongWordClinic,
+                  onPressed: _committing ? null : _startWrongWordClinic,
                   icon: const Icon(Icons.healing_rounded),
                   label: Text(
                     'ซ่อม ${coord.wrongWords.length} คำที่ตอบผิดทันที',
@@ -258,8 +276,10 @@ class _CelebrationScoreScreenState extends State<CelebrationScoreScreen> {
                 const SizedBox(height: 10),
               ],
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed: _committing
+                    ? null
+                    : () =>
+                        Navigator.of(context).popUntil((route) => route.isFirst),
                 child: const Text('กลับหน้าหลัก'),
               ),
             ],

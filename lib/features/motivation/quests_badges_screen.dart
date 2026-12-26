@@ -4,6 +4,7 @@ import 'package:vocab_learning_app/core/theme/app_theme.dart';
 import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
 import 'package:vocab_learning_app/data/firestore_service.dart';
 import 'package:vocab_learning_app/data/models.dart';
+import 'package:vocab_learning_app/data/sync_controller.dart';
 
 /// Screen 20: Daily Quests (Idempotent Claim) + Level/XP + 4 Honor Badges
 class QuestsBadgesScreen extends StatefulWidget {
@@ -40,7 +41,16 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
     required String questId,
     required int rewardPts,
     required int rewardXp,
+    required bool isOnline,
   }) async {
+    if (!isOnline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อรับรางวัลภารกิจ'),
+        ),
+      );
+      return;
+    }
     if (_claiming.contains(questId)) return;
     setState(() => _claiming.add(questId));
     try {
@@ -62,6 +72,14 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
           ),
         );
       }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ไม่สามารถรับรางวัลได้ชั่วคราว กรุณาลองใหม่อีกครั้ง'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _claiming.remove(questId));
     }
@@ -70,6 +88,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
+    final isOnline = context.watch<SyncController>().isOnline;
     final masteredL5 = widget.words.where((w) => w.memoryLevel == 5).length;
 
     return StreamBuilder<UserProfile?>(
@@ -236,6 +255,7 @@ class _QuestsBadgesScreenState extends State<QuestsBadgesScreen> {
                                         questId: dq.id,
                                         rewardPts: dq.pts,
                                         rewardXp: dq.xp,
+                                        isOnline: isOnline,
                                       )
                                   : null,
                               child: Text(

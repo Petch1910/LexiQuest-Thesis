@@ -27,6 +27,7 @@ class MixedSkillsScreen extends StatefulWidget {
 class _MixedSkillsScreenState extends State<MixedSkillsScreen> {
   final _rng = math.Random();
   final _dictCtrl = TextEditingController();
+  SpeechService? _speech;
 
   bool _fcFlipped = false;
   List<String> _quizChoices = const [];
@@ -54,7 +55,14 @@ class _MixedSkillsScreenState extends State<MixedSkillsScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _speech = Provider.of<SpeechService?>(context, listen: false);
+  }
+
+  @override
   void dispose() {
+    _speech?.stopSpeaking();
     _dictCtrl.dispose();
     super.dispose();
   }

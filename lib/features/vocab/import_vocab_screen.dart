@@ -51,6 +51,7 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
   // Tab 3: Starter Packs
   List<StarterPack> _packs = const [];
   bool _busy = false;
+  bool _apiCancelled = false;
   late Stream<List<CategoryItem>> _catStream;
 
   @override
@@ -214,56 +215,73 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
 
     setState(() {
       _busy = true;
-      _apiStatus = 'กำลังดึงข้อมูล ${raw.length} คำ...';
+      _apiCancelled = false;
+      _apiStatus = 'กำลังดึงข้อมูล 0/${raw.length} คำ...';
       _apiDrafts = const [];
     });
 
     final fetched = <ImportedVocabDraft>[];
     var failed = 0;
-    for (final w in raw) {
-      try {
-        final resp = await http
-            .get(Uri.parse(
-                'https://api.dictionaryapi.dev/api/v2/entries/en/${Uri.encodeComponent(w)}'))
-            .timeout(const Duration(seconds: 6));
-        if (resp.statusCode == 200) {
-          final arr = jsonDecode(resp.body) as List;
-          final first = arr.first as Map<String, dynamic>;
-          final phonetic = (first['phonetic'] as String?) ?? '';
-          final meanings = (first['meanings'] as List?) ?? const [];
-          String pos = 'noun';
-          String def = w;
-          String example = '';
-          if (meanings.isNotEmpty) {
-            final m0 = meanings.first as Map<String, dynamic>;
-            pos = (m0['partOfSpeech'] as String?) ?? 'noun';
-            final defs = (m0['definitions'] as List?) ?? const [];
-            if (defs.isNotEmpty) {
-              final d0 = defs.first as Map<String, dynamic>;
-              def = (d0['definition'] as String?) ?? w;
-              example = (d0['example'] as String?) ?? '';
+    for (var i = 0; i < raw.length; i += 5) {
+      if (!mounted || _apiCancelled) break;
+      final chunk = raw.sublist(i, i + 5 < raw.length ? i + 5 : raw.length);
+      final results = await Future.wait(
+        chunk.map((w) async {
+          try {
+            final resp = await http
+                .get(Uri.parse(
+                    'https://api.dictionaryapi.dev/api/v2/entries/en/${Uri.encodeComponent(w)}'))
+                .timeout(const Duration(seconds: 6));
+            if (resp.statusCode == 200) {
+              final arr = jsonDecode(resp.body) as List;
+              final first = arr.first as Map<String, dynamic>;
+              final phonetic = (first['phonetic'] as String?) ?? '';
+              final meanings = (first['meanings'] as List?) ?? const [];
+              String pos = 'noun';
+              String def = w;
+              String example = '';
+              if (meanings.isNotEmpty) {
+                final m0 = meanings.first as Map<String, dynamic>;
+                pos = (m0['partOfSpeech'] as String?) ?? 'noun';
+                final defs = (m0['definitions'] as List?) ?? const [];
+                if (defs.isNotEmpty) {
+                  final d0 = defs.first as Map<String, dynamic>;
+                  def = (d0['definition'] as String?) ?? w;
+                  example = (d0['example'] as String?) ?? '';
+                }
+              }
+              return ImportedVocabDraft(
+                term: w,
+                meaningTh: def,
+                ipa: phonetic,
+                pos: pos,
+                exampleEn: example,
+              );
             }
-          }
-          fetched.add(ImportedVocabDraft(
-            term: w,
-            meaningTh: def,
-            ipa: phonetic,
-            pos: pos,
-            exampleEn: example,
-          ));
+          } catch (_) {}
+          return null;
+        }),
+      );
+      if (!mounted) return;
+      for (final item in results) {
+        if (item != null) {
+          fetched.add(item);
         } else {
           failed++;
         }
-      } catch (_) {
-        failed++;
       }
+      setState(() {
+        _apiStatus = 'กำลังดึงข้อมูล ${fetched.length + failed}/${raw.length} คำ...';
+      });
     }
 
     if (mounted) {
       setState(() {
         _busy = false;
         _apiDrafts = fetched;
-        _apiStatus = 'ดึงข้อมูลสำเร็จ ${fetched.length} คำ (ไม่พบ $failed คำ)';
+        _apiStatus = _apiCancelled
+            ? 'ยกเลิกแล้ว · ดึงได้ ${fetched.length} คำ (ไม่พบ $failed คำ)'
+            : 'ดึงข้อมูลสำเร็จ ${fetched.length} คำ (ไม่พบ $failed คำ)';
       });
     }
   }
@@ -543,10 +561,27 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
                             ),
                           ),
                           const SizedBox(height: 10),
-                          FilledButton.icon(
-                            onPressed: _busy ? null : _fetchFromDictionaryApi,
-                            icon: const Icon(Icons.cloud_download_outlined),
-                            label: const Text('ดึงข้อมูลจากพจนานุกรมออนไลน์'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed:
+                                      _busy ? null : _fetchFromDictionaryApi,
+                                  icon:
+                                      const Icon(Icons.cloud_download_outlined),
+                                  label:
+                                      const Text('ดึงข้อมูลจากพจนานุกรมออนไลน์'),
+                                ),
+                              ),
+                              if (_busy) ...[
+                                const SizedBox(width: 8),
+                                OutlinedButton(
+                                  onPressed: () =>
+                                      setState(() => _apiCancelled = true),
+                                  child: const Text('ยกเลิก'),
+                                ),
+                              ],
+                            ],
                           ),
                           if (_apiStatus != null) ...[
                             const SizedBox(height: 10),

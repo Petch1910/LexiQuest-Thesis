@@ -33,6 +33,7 @@ class _AppShellState extends State<AppShell> {
 
   void _initStreams() {
     final fs = context.read<FirestoreService>();
+    // shortcut: 3 top-level streams fit thesis <= 1,000 words/user; scope per tab if scaling past 2,000 words.
     _catStream = fs.watchCategories(widget.uid);
     _wordStream = fs.watchWords(widget.uid);
     _logStream = fs.watchReviewLogs(widget.uid);

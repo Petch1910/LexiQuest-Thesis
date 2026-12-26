@@ -12,6 +12,7 @@ import 'package:vocab_learning_app/data/speech_service.dart';
 import 'package:vocab_learning_app/data/sync_controller.dart';
 import 'package:vocab_learning_app/features/auth/auth_recovery_screen.dart';
 import 'package:vocab_learning_app/features/auth/register_screen.dart';
+import 'package:vocab_learning_app/features/motivation/quests_badges_screen.dart';
 import 'package:vocab_learning_app/features/motivation/reward_shop_screen.dart';
 import 'package:vocab_learning_app/features/practice/mixed_skills_screen.dart';
 import 'package:vocab_learning_app/features/practice/review_session_coordinator.dart';
@@ -294,5 +295,68 @@ void main() {
     snap = await db.collection('users').doc('u1').get();
     expect(snap.data()!['streakDays'], 6);
     expect(snap.data()!['streakShieldCount'], 0);
+  });
+
+  testWidgets('QuestsBadgesScreen shows Thai offline SnackBar instead of throwing when offline',
+      (tester) async {
+    final db = FakeFirebaseFirestore();
+    final fs = FirestoreService(firestore: db);
+    final sync = SyncController(firestore: db)..setTestState(isOnline: false);
+    addTearDown(() {
+      fs.dispose();
+      sync.dispose();
+    });
+
+    final today = FirestoreService.todayDateKey();
+    await db.collection('users').doc('u1').set({
+      'displayName': 'QA',
+      'email': 'qa@test.com',
+      'age': 22,
+      'xp': 0,
+      'level': 1,
+    });
+    await db
+        .collection('users')
+        .doc('u1')
+        .collection('quests')
+        .doc(today)
+        .set({
+      'reviewsDone': 10,
+      'correctDone': 0,
+      'modesUsed': ['flashcard'],
+      'claimedIds': <String>[],
+    });
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<FirestoreService>.value(value: fs),
+          ChangeNotifierProvider<SyncController>.value(value: sync),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.build('lumina_daylight'),
+          home: const QuestsBadgesScreen(
+            uid: 'u1',
+            profile: UserProfile(
+              uid: 'u1',
+              displayName: 'QA',
+              email: 'qa@test.com',
+              age: 22,
+            ),
+            words: [],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('รับรางวัล').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อรับรางวัลภารกิจ'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

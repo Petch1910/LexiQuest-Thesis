@@ -74,6 +74,16 @@ class ReviewSessionCoordinator extends ChangeNotifier {
   List<VocabCard> get updatedCards => _updatedById.values.toList();
   List<ReviewLogEntry> get logs => List.unmodifiable(_logs);
 
+  UserProfile get updatedProfile => profile.copyWith(
+        spendablePoints: profile.spendablePoints + _earnedPoints,
+        cumulativeScore: profile.cumulativeScore + _earnedPoints,
+        xp: profile.xp + _earnedXp,
+        bestSessionSeconds: (profile.bestSessionSeconds == null ||
+                elapsedSeconds < profile.bestSessionSeconds!)
+            ? elapsedSeconds
+            : profile.bestSessionSeconds,
+      );
+
   void recordAnswer({
     required VocabCard word,
     required fsrs.Rating rating,
@@ -162,6 +172,7 @@ class ReviewSessionCoordinator extends ChangeNotifier {
           mode: mode.name,
           elapsedSeconds: elapsedSeconds,
           canCollectTelemetry: profile.canCollectTelemetry,
+          currentProfile: profile,
         );
       }
       _committed = true;
