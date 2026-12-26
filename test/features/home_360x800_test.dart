@@ -1,7 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -12,10 +11,6 @@ import 'package:vocab_learning_app/features/home/home_empty_state.dart';
 import 'package:vocab_learning_app/features/home/unified_home_screen.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('Screen 05 renders 1 Hero CTA above the fold on 360x800 without overflow',
       (tester) async {
     tester.view.physicalSize = const Size(360, 800);

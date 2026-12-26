@@ -30,6 +30,7 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
   late int _hintsLeft;
   bool _hintUsedThisWord = false;
   DateTime _shownAt = DateTime.now();
+  SpeechService? _speech;
 
   @override
   void initState() {
@@ -58,14 +59,16 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
 
   @override
   void dispose() {
+    _speech?.stopSpeaking();
     _inputCtrl.dispose();
     super.dispose();
   }
 
   void _playWord({required bool slow}) {
     final word = widget.coordinator.currentWord;
-    if (word == null || _skipAudioMode) return;
-    context.read<SpeechService>().speak(
+    if (word == null || _skipAudioMode || !mounted) return;
+    _speech = context.read<SpeechService>();
+    _speech!.speak(
           word.term,
           accent: widget.coordinator.profile.ttsAccent,
           rate: slow ? 0.35 : 0.5,

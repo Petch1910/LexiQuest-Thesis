@@ -2,7 +2,6 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -41,10 +40,6 @@ import 'package:vocab_learning_app/features/vocab/word_detail_screen.dart';
 /// Full 24-Screen Interactive E2E Walkthrough on a real 360x800 phone viewport.
 /// Verifies zero RenderFlex overflows, zero exceptions, and live state wiring across every screen 01..24.
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('All 24 screens + MixedSkills render and function cleanly on 360x800',
       (tester) async {
     tester.view.physicalSize = const Size(360, 800);

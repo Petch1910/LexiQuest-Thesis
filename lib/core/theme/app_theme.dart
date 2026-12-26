@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LexiColors extends ThemeExtension<LexiColors> {
@@ -313,6 +312,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: c.brightness,
+      fontFamily: 'NotoSansThai',
       scaffoldBackgroundColor: c.canvas,
       colorScheme: ColorScheme(
         brightness: c.brightness,
@@ -326,7 +326,8 @@ class AppTheme {
         onSurface: c.ink,
       ),
     );
-    final textTheme = GoogleFonts.notoSansThaiTextTheme(base.textTheme).apply(
+    final textTheme = base.textTheme.apply(
+      fontFamily: 'NotoSansThai',
       bodyColor: c.ink,
       displayColor: c.ink,
     );

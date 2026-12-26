@@ -1,7 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -63,10 +62,6 @@ const _testProfile = UserProfile(
 );
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('Screen 13 Flashcard single-step FSRS advances immediately',
       (tester) async {
     final db = FakeFirebaseFirestore();

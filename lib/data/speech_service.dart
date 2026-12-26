@@ -11,10 +11,33 @@ class SpeechService extends ChangeNotifier {
   bool _sttAvailable = false;
   bool _isListening = false;
   String? _lastError;
+  final Set<Timer> _activeTimers = {};
 
   bool get isListening => _isListening;
   bool get isSttAvailable => _sttAvailable;
   String? get lastError => _lastError;
+
+  Future<T> _guarded<T>(Future<T> future, Duration limit) {
+    final completer = Completer<T>();
+    late final Timer timer;
+    timer = Timer(limit, () {
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException('TTS timeout', limit));
+      }
+    });
+    _activeTimers.add(timer);
+    future.then((v) {
+      timer.cancel();
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) completer.complete(v);
+    }, onError: (Object e, StackTrace st) {
+      timer.cancel();
+      _activeTimers.remove(timer);
+      if (!completer.isCompleted) completer.completeError(e, st);
+    });
+    return completer.future;
+  }
 
   /// Speaks [text] in [accent] (`en-US` / `en-GB`), automatically falling back
   /// to generic `en` if the device lacks the specific regional voice pack.
@@ -26,24 +49,31 @@ class SpeechService extends ChangeNotifier {
     final clean = text.trim();
     if (clean.isEmpty) return;
     try {
-      await _tts.stop();
-      final supported = await _tts.isLanguageAvailable(accent);
+      await _guarded(_tts.stop(), const Duration(seconds: 2));
+      final supported =
+          await _guarded(_tts.isLanguageAvailable(accent), const Duration(seconds: 2));
       if (supported == true) {
-        await _tts.setLanguage(accent);
+        await _guarded(_tts.setLanguage(accent), const Duration(seconds: 2));
       } else {
-        await _tts.setLanguage('en');
+        await _guarded(_tts.setLanguage('en'), const Duration(seconds: 2));
       }
-      await _tts.setSpeechRate(rate);
-      await _tts.speak(clean);
+      await _guarded(_tts.setSpeechRate(rate), const Duration(seconds: 2));
+      await _guarded(_tts.speak(clean), const Duration(seconds: 3));
     } catch (e) {
       _lastError = e.toString();
     }
   }
 
+  void _cancelTimers() {
+    for (final t in _activeTimers.toList()) {
+      t.cancel();
+    }
+    _activeTimers.clear();
+  }
+
   Future<void> stopSpeaking() async {
-    try {
-      await _tts.stop();
-    } catch (_) {}
+    _cancelTimers();
+    unawaited(_tts.stop().catchError((_) {}));
   }
 
   Future<bool> initStt() async {
@@ -112,6 +142,7 @@ class SpeechService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cancelTimers();
     unawaited(_tts.stop().catchError((_) {}));
     unawaited(_stt.stop().catchError((_) {}));
     super.dispose();

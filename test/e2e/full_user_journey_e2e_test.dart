@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -29,7 +28,6 @@ import 'package:vocab_learning_app/features/practice/review_session_coordinator.
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
-    GoogleFonts.config.allowRuntimeFetching = false;
   });
 
   test('Full lifecycle E2E: Register -> Import 160w -> Pre-test -> Practice -> Clinic -> Shop -> PDPA Erase',

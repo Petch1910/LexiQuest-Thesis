@@ -2,7 +2,6 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/fsrs/fsrs_helper.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
@@ -19,10 +18,6 @@ import 'package:vocab_learning_app/features/practice/review_session_coordinator.
 import 'package:vocab_learning_app/features/vocab/vocab_list_screen.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('Screen 02 Register shows PDPA <20 guardian card and blocks submit',
       (tester) async {
     final db = FakeFirebaseFirestore();

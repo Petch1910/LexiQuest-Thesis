@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
 import 'package:vocab_learning_app/data/auth_service.dart';
@@ -16,6 +18,10 @@ import 'package:vocab_learning_app/features/home/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString('assets/fonts/OFL-NotoSansThai.txt');
+    yield LicenseEntryWithLineBreaks(const ['NotoSansThai'], license);
+  });
   await Firebase.initializeApp();
 
   final themeController = ThemeController();
