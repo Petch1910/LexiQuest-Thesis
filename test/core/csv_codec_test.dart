@@ -69,5 +69,77 @@ void main() {
       expect(out, contains('coffee'));
       expect(out, contains('500'));
     });
+
+    test('neutralizes CSV formula injection triggers in export', () {
+      expect(CsvVocabCodec.sanitizeCsvCell('=CMD()'), "'=CMD()");
+      expect(CsvVocabCodec.sanitizeCsvCell('+1+1'), "'+1+1");
+      expect(CsvVocabCodec.sanitizeCsvCell('-2+3'), "'-2+3");
+      expect(CsvVocabCodec.sanitizeCsvCell('@SUM(A1)'), "'@SUM(A1)");
+      expect(CsvVocabCodec.sanitizeCsvCell('  =1+1'), "'  =1+1");
+      expect(CsvVocabCodec.sanitizeCsvCell('airport'), 'airport');
+      expect(CsvVocabCodec.sanitizeCsvCell('สนามบิน'), 'สนามบิน');
+
+      const profile = UserProfile(
+        uid: 'u2',
+        displayName: '=HYPERLINK("https://evil.example")',
+        email: 'u2@test.com',
+        age: 22,
+      );
+      final out = CsvVocabCodec.exportPersonalSummaryCsv(
+        profile: profile,
+        words: const [
+          VocabCard(
+            id: 'w1',
+            term: '+danger',
+            meaningTh: '@note',
+            categoryId: 'c1',
+            fsrsCard: {},
+            memoryLevel: 1,
+          ),
+        ],
+        logs: const [],
+      );
+      expect(out, contains("'=HYPERLINK"));
+      expect(out, contains("'+danger"));
+      expect(out, contains("'@note"));
+    });
+
+    test('rejects import payloads exceeding 2 MB limit', () {
+      final oversized = Uint8List(CsvVocabCodec.maxImportBytes + 1);
+      expect(
+        () => CsvVocabCodec.parseBytes(oversized, isJson: false),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => CsvVocabCodec.parseBytes(oversized, isJson: true),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects CSV and JSON exceeding 1,000 word rows', () {
+      final csvLines = StringBuffer('term,meaningTh\n');
+      for (var i = 0; i < CsvVocabCodec.maxImportRows + 1; i++) {
+        csvLines.writeln('word$i,คำ$i');
+      }
+      expect(
+        () => CsvVocabCodec.parseBytes(
+          Uint8List.fromList(utf8.encode(csvLines.toString())),
+          isJson: false,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+
+      final jsonItems = List.generate(
+        CsvVocabCodec.maxImportRows + 1,
+        (i) => {'term': 'word$i', 'meaningTh': 'คำ$i'},
+      );
+      expect(
+        () => CsvVocabCodec.parseBytes(
+          Uint8List.fromList(utf8.encode(jsonEncode(jsonItems))),
+          isJson: true,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
   });
 }

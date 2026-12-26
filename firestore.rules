@@ -6,14 +6,37 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function isVerifiedOwner(uid) {
+      return isOwner(uid) && request.auth.token.email_verified == true;
+    }
+
     function userData(uid) {
       return get(/databases/$(database)/documents/users/$(uid)).data;
     }
 
     function hasPdpaTelemetryConsent(uid) {
       let u = userData(uid);
-      return u.pdpaConsent.accepted == true
+      return ('pdpaConsent' in u)
+        && u.pdpaConsent is map
+        && u.pdpaConsent.accepted == true
         && (u.age >= 20 || u.pdpaConsent.guardianVerified == true);
+    }
+
+    function validAgeAndConsent(d) {
+      return !('age' in d)
+        || (d.age is int
+            && d.age >= 5
+            && d.age <= 120
+            && (d.age >= 20
+                || (('pdpaConsent' in d)
+                    && d.pdpaConsent is map
+                    && d.pdpaConsent.guardianVerified == true
+                    && d.pdpaConsent.guardianName is string
+                    && d.pdpaConsent.guardianName.size() > 0
+                    && d.pdpaConsent.guardianRelation is string
+                    && d.pdpaConsent.guardianRelation.size() > 0
+                    && d.pdpaConsent.guardianContact is string
+                    && d.pdpaConsent.guardianContact.size() > 0)));
     }
 
     // Server-enforced 168-hour (7-day) Post-test lock using Firestore request.time
@@ -24,6 +47,85 @@ service cloud.firestore {
         && request.time >= u.preTestCompletedAt + duration.value(168, 'h');
     }
 
+    function validNewUserProfile(d) {
+      return validAgeAndConsent(d)
+        && (!('cumulativeScore' in d) || d.cumulativeScore == 0)
+        && (!('spendablePoints' in d) || d.spendablePoints == 0)
+        && (!('xp' in d) || d.xp == 0)
+        && (!('level' in d) || d.level == 1)
+        && (!('streakDays' in d) || d.streakDays == 0)
+        && (!('streakShieldCount' in d) || d.streakShieldCount == 0)
+        && (!('hintCount' in d) || d.hintCount == 0)
+        && (!('preTestCompletedAt' in d) || d.preTestCompletedAt == null)
+        && (!('preTestScore' in d) || d.preTestScore == null)
+        && (!('postTestCompletedAt' in d) || d.postTestCompletedAt == null)
+        && (!('postTestScore' in d) || d.postTestScore == null);
+    }
+
+    function validUserUpdate(oldD, newD, uid) {
+      let isLegacyMigration =
+        (!('migratedFrom2024' in oldD) || oldD.migratedFrom2024 != true)
+        && ('migratedFrom2024' in newD)
+        && newD.migratedFrom2024 == true;
+
+      let emailOk = !('email' in oldD) || !('email' in newD) || newD.email == oldD.email;
+
+      let cumOk = !('cumulativeScore' in oldD)
+        || !('cumulativeScore' in newD)
+        || (newD.cumulativeScore is int
+            && newD.cumulativeScore >= oldD.cumulativeScore
+            && (isLegacyMigration || newD.cumulativeScore <= oldD.cumulativeScore + 500));
+
+      let spendOk = !('spendablePoints' in newD)
+        || (newD.spendablePoints is int
+            && newD.spendablePoints >= 0
+            && (!('spendablePoints' in oldD)
+                || isLegacyMigration
+                || newD.spendablePoints <= oldD.spendablePoints + 500));
+
+      let xpOk = !('xp' in oldD)
+        || !('xp' in newD)
+        || (newD.xp is int
+            && newD.xp >= oldD.xp
+            && newD.xp <= oldD.xp + 500);
+
+      // Write-once server-timestamped Pre-test completion
+      let preTimeOk = (('preTestCompletedAt' in oldD) && oldD.preTestCompletedAt != null)
+        ? (('preTestCompletedAt' in newD) && newD.preTestCompletedAt == oldD.preTestCompletedAt)
+        : (!('preTestCompletedAt' in newD)
+            || newD.preTestCompletedAt == null
+            || newD.preTestCompletedAt == request.time);
+
+      let preScoreOk = (('preTestScore' in oldD) && oldD.preTestScore != null)
+        ? (('preTestScore' in newD) && newD.preTestScore == oldD.preTestScore)
+        : (!('preTestScore' in newD)
+            || newD.preTestScore == null
+            || (newD.preTestScore is int && newD.preTestScore >= 0 && newD.preTestScore <= 100));
+
+      // Write-once server-timestamped Post-test completion (requires 168h lock elapsed)
+      let postTimeOk = (('postTestCompletedAt' in oldD) && oldD.postTestCompletedAt != null)
+        ? (('postTestCompletedAt' in newD) && newD.postTestCompletedAt == oldD.postTestCompletedAt)
+        : (!('postTestCompletedAt' in newD)
+            || newD.postTestCompletedAt == null
+            || (newD.postTestCompletedAt == request.time && isPostTestUnlocked(uid)));
+
+      let postScoreOk = (('postTestScore' in oldD) && oldD.postTestScore != null)
+        ? (('postTestScore' in newD) && newD.postTestScore == oldD.postTestScore)
+        : (!('postTestScore' in newD)
+            || newD.postTestScore == null
+            || (newD.postTestScore is int && newD.postTestScore >= 0 && newD.postTestScore <= 100));
+
+      return validAgeAndConsent(newD)
+        && emailOk
+        && cumOk
+        && spendOk
+        && xpOk
+        && preTimeOk
+        && preScoreOk
+        && postTimeOk
+        && postScoreOk;
+    }
+
     // Legacy 2024 read-only migration source
     match /state/{uid} {
       allow read: if isOwner(uid);
@@ -31,47 +133,62 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read, create, delete: if isOwner(uid);
-      // Protect monotonic research cumulativeScore from ever decreasing
-      allow update: if isOwner(uid)
-        && (!('cumulativeScore' in resource.data)
-            || !('cumulativeScore' in request.resource.data)
-            || request.resource.data.cumulativeScore >= resource.data.cumulativeScore)
-        && (!('spendablePoints' in request.resource.data)
-            || request.resource.data.spendablePoints >= 0);
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validNewUserProfile(request.resource.data);
+      allow update: if isOwner(uid) && validUserUpdate(resource.data, request.resource.data, uid);
 
       match /categories/{catId} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isVerifiedOwner(uid);
       }
 
       match /words/{wordId} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isVerifiedOwner(uid);
       }
 
       match /review_logs/{logId} {
-        allow read, create, delete: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create: if isVerifiedOwner(uid);
         allow update: if false; // Append-only review history
       }
 
       match /assessments/{kind} {
         allow read, delete: if isOwner(uid);
-        allow create: if isOwner(uid)
-          && (kind == 'pre_test' || (kind == 'post_test' && isPostTestUnlocked(uid)));
+        allow create: if isVerifiedOwner(uid)
+          && request.resource.data.completedAt == request.time
+          && request.resource.data.score is int
+          && request.resource.data.total is int
+          && request.resource.data.score >= 0
+          && request.resource.data.total > 0
+          && request.resource.data.score <= request.resource.data.total
+          && ((kind == 'pre_test'
+                && (!('preTestCompletedAt' in userData(uid))
+                    || userData(uid).preTestCompletedAt == null))
+              || (kind == 'post_test'
+                  && isPostTestUnlocked(uid)
+                  && (!('postTestCompletedAt' in userData(uid))
+                      || userData(uid).postTestCompletedAt == null)));
         allow update: if false; // Pre-test / Post-test immutable once submitted
       }
 
       match /inventory/{itemId} {
-        allow read, create, delete: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create: if isVerifiedOwner(uid)
+          && request.resource.data.purchasedAt == request.time
+          && request.resource.data.cost is int
+          && request.resource.data.cost > 0;
         allow update: if false; // Server ledger prevents overwriting purchase receipt
       }
 
       match /quests/{dateKey} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isVerifiedOwner(uid);
       }
 
       match /telemetry/{eventId} {
         allow read, delete: if isOwner(uid);
-        allow create: if isOwner(uid) && hasPdpaTelemetryConsent(uid);
+        allow create: if isVerifiedOwner(uid) && hasPdpaTelemetryConsent(uid);
         allow update: if false;
       }
     }

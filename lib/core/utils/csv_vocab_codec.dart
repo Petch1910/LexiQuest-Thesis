@@ -34,11 +34,19 @@ class VocabImportResult {
 }
 
 class CsvVocabCodec {
+  static const int maxImportBytes = 2 * 1024 * 1024; // 2 MB hard cap
+  static const int maxImportRows = 1000;
+
   static VocabImportResult parseBytes(
     Uint8List bytes, {
     required bool isJson,
     Set<String> existingTerms = const {},
   }) {
+    if (bytes.length > maxImportBytes) {
+      throw const FormatException(
+        'ไฟล์มีขนาดใหญ่เกินกำหนด (รองรับสูงสุด 2 MB)',
+      );
+    }
     final String raw;
     try {
       raw = utf8.decode(bytes, allowMalformed: false);
@@ -72,6 +80,11 @@ class CsvVocabCodec {
               : null;
       if (list == null) {
         throw const FormatException('JSON ต้องเป็นรายการคำศัพท์ ([...])');
+      }
+      if (list.length > maxImportRows) {
+        throw const FormatException(
+          'จำนวนรายการคำศัพท์เกินกำหนด (นำเข้าได้สูงสุด 1,000 คำต่อครั้ง)',
+        );
       }
       for (var i = 0; i < list.length; i++) {
         final row = list[i];
@@ -108,6 +121,7 @@ class CsvVocabCodec {
     }
 
     final rows = csv.decode(text);
+    var dataRowCount = 0;
     for (var i = 0; i < rows.length; i++) {
       final row = rows[i];
       if (row.isEmpty) continue;
@@ -118,6 +132,13 @@ class CsvVocabCodec {
       if (i == 0 &&
           const {'term', 'word', 'english', 'คำศัพท์'}.contains(c0.toLowerCase())) {
         continue;
+      }
+
+      dataRowCount++;
+      if (dataRowCount > maxImportRows) {
+        throw const FormatException(
+          'จำนวนแถวคำศัพท์เกินกำหนด (นำเข้าได้สูงสุด 1,000 คำต่อครั้ง)',
+        );
       }
 
       if (c0.isEmpty || c1.isEmpty) {
@@ -153,6 +174,20 @@ class CsvVocabCodec {
     return const {'noun', 'verb', 'adj', 'adv', 'prep'}.contains(v) ? v : 'noun';
   }
 
+  static bool _isFormulaTrigger(String ch) =>
+      ch == '=' || ch == '+' || ch == '-' || ch == '@' || ch == '\t' || ch == '\r';
+
+  /// Neutralizes spreadsheet formula injection (OWASP CSV Injection).
+  static String sanitizeCsvCell(String value) {
+    if (value.isEmpty) return value;
+    final trimmedLeft = value.trimLeft();
+    if (_isFormulaTrigger(value[0]) ||
+        (trimmedLeft.isNotEmpty && _isFormulaTrigger(trimmedLeft[0]))) {
+      return "'$value";
+    }
+    return value;
+  }
+
   /// Generates a UTF-8 (with BOM for Thai Excel compatibility) personal CSV export.
   static String exportPersonalSummaryCsv({
     required UserProfile profile,
@@ -166,7 +201,7 @@ class CsvVocabCodec {
 
     final rows = <List<dynamic>>[
       ['LexiQuest Personal Summary'],
-      ['Display Name', profile.displayName],
+      ['Display Name', sanitizeCsvCell(profile.displayName)],
       ['Level', profile.level, 'XP', profile.xp, 'Streak Days', profile.streakDays],
       [
         'Cumulative Research Score',
@@ -178,10 +213,10 @@ class CsvVocabCodec {
       [],
       ['term', 'meaningTh', 'ipa', 'pos', 'memoryLevel', 'wrongCount', 'isPinned'],
       ...words.where((w) => !w.isDeleted).map((w) => [
-            w.term,
-            w.meaningTh,
-            w.ipa,
-            w.pos,
+            sanitizeCsvCell(w.term),
+            sanitizeCsvCell(w.meaningTh),
+            sanitizeCsvCell(w.ipa),
+            sanitizeCsvCell(w.pos),
             w.memoryLevel,
             w.wrongCount,
             w.isPinned ? 'true' : 'false',

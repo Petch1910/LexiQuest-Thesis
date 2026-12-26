@@ -165,38 +165,56 @@ class _MixedSkillsScreenState extends State<MixedSkillsScreen> {
         AppCard(
           onTap: () => setState(() => _fcFlipped = !_fcFlipped),
           padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Text(
-                word.term,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              if (word.ipa.isNotEmpty)
-                Text(word.ipa, style: TextStyle(color: c.mutedInk)),
-              const SizedBox(height: 12),
-              if (_fcFlipped)
-                Text(
-                  word.meaningTh,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: c.primary,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 300),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    word.pos.toUpperCase(),
+                    style: TextStyle(
+                      color: c.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                )
-              else
-                Text(
-                  'แตะการ์ดเพื่อเฉลยความหมาย',
-                  style: TextStyle(color: c.mutedInk, fontSize: 13),
-                ),
-              const SizedBox(height: 10),
-              IconButton.filledTonal(
-                onPressed: () => speech.speak(word.term),
-                icon: const Icon(Icons.volume_up_rounded),
+                  const SizedBox(height: 8),
+                  Text(
+                    word.term,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  if (word.ipa.isNotEmpty)
+                    Text(word.ipa, style: TextStyle(color: c.mutedInk)),
+                  const SizedBox(height: 16),
+                  if (_fcFlipped)
+                    Text(
+                      word.meaningTh,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: c.primary,
+                      ),
+                    )
+                  else
+                    Text(
+                      'แตะการ์ดเพื่อเฉลยความหมาย',
+                      style: TextStyle(color: c.mutedInk, fontSize: 13),
+                    ),
+                  const SizedBox(height: 16),
+                  IconButton.filledTonal(
+                    onPressed: () => speech.speak(word.term),
+                    icon: const Icon(Icons.volume_up_rounded),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 16),

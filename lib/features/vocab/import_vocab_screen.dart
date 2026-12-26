@@ -153,6 +153,15 @@ class _ImportVocabScreenState extends State<ImportVocabScreen>
       allowedExtensions: const ['csv', 'json'],
     );
     if (file == null) return;
+    final fileLen = file.lengthSync() ?? await file.length();
+    if (fileLen != null && fileLen > CsvVocabCodec.maxImportBytes) {
+      if (mounted) {
+        setState(() {
+          _fileError = 'ไฟล์มีขนาดใหญ่เกินกำหนด (รองรับสูงสุด 2 MB)';
+        });
+      }
+      return;
+    }
 
     final bytes = await file.readAsBytes();
 
