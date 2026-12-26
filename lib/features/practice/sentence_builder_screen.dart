@@ -111,7 +111,9 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
     final word = coord.currentWord;
     if (word == null) return const SizedBox.shrink();
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: Text('เรียงประโยคออฟไลน์ (${coord.currentIndex + 1}/${coord.total})'),
         actions: [
@@ -248,6 +250,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

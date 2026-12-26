@@ -120,7 +120,9 @@ class _MeaningQuizScreenState extends State<MeaningQuizScreen> {
     final answered = _selected != null;
     final isCorrect = _selected == word.meaningTh;
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           coord.isAssessment
@@ -316,6 +318,7 @@ class _MeaningQuizScreenState extends State<MeaningQuizScreen> {
               ),
             )
           : null,
+    ),
     );
   }
 }

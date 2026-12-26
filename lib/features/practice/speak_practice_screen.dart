@@ -116,7 +116,9 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
     final speech = context.watch<SpeechService>();
     final isOnline = context.watch<SyncController>().isOnline;
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: Text('ฝึกพูดและออกเสียง (${coord.currentIndex + 1}/${coord.total})'),
       ),
@@ -306,6 +308,7 @@ class _SpeakPracticeScreenState extends State<SpeakPracticeScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

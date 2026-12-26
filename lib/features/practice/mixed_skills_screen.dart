@@ -130,7 +130,9 @@ class _MixedSkillsScreenState extends State<MixedSkillsScreen> {
 
     final speech = context.read<SpeechService>();
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(
           'ผสม 4 ทักษะ: ${_skillLabels[_skillSlot]} (${coord.currentIndex + 1}/${coord.total})',
@@ -152,6 +154,7 @@ class _MixedSkillsScreenState extends State<MixedSkillsScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 

@@ -320,6 +320,23 @@ class ProfileSettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          AppCard(
+            onTap: () => showPdpaPrivacyNotice(context),
+            child: const Row(
+              children: [
+                Icon(Icons.policy_outlined),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'อ่านนโยบายความเป็นส่วนตัว (พ.ร.บ. PDPA ฉบับเต็ม)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () => _logout(context, sync.hasPendingWrites),

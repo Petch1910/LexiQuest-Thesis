@@ -95,7 +95,9 @@ class _FlashcardScreenState extends State<FlashcardScreen>
 
     final speech = context.read<SpeechService>();
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: Text('แฟลชการ์ด (${coord.currentIndex + 1}/${coord.total})'),
         actions: [
@@ -366,6 +368,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
           ),
         ),
       ),
+    ),
     );
   }
 }

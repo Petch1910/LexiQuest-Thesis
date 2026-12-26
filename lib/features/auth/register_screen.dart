@@ -186,18 +186,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 AppCard(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: CheckboxListTile(
-                    value: _pdpaAccepted,
-                    onChanged: (v) => setState(() => _pdpaAccepted = v ?? false),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: const Text(
-                      'ยินยอมนโยบายความเป็นส่วนตัว (พ.ร.บ. PDPA)',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
-                    subtitle: Text(
-                      'อนุญาตให้เก็บข้อมูลสถิติการฝึกคำศัพท์เพื่อการเรียนรู้และงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีถาวรได้ทุกเมื่อในหน้าตั้งค่า',
-                      style: TextStyle(color: c.mutedInk, fontSize: 12),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CheckboxListTile(
+                        value: _pdpaAccepted,
+                        onChanged: (v) =>
+                            setState(() => _pdpaAccepted = v ?? false),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: const Text(
+                          'ยินยอมนโยบายความเป็นส่วนตัว (พ.ร.บ. PDPA)',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 13),
+                        ),
+                        subtitle: Text(
+                          'อนุญาตให้เก็บข้อมูลสถิติการฝึกคำศัพท์เพื่อการเรียนรู้และงานวิจัย โดยสามารถถอนความยินยอมและลบบัญชีถาวรได้ทุกเมื่อในหน้าตั้งค่า',
+                          style: TextStyle(color: c.mutedInk, fontSize: 12),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => showPdpaPrivacyNotice(context),
+                          icon: const Icon(Icons.description_outlined, size: 16),
+                          label: const Text(
+                            'อ่านนโยบายความเป็นส่วนตัว (PDPA) ฉบับเต็ม',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (_isMinor) ...[

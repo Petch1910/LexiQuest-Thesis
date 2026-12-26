@@ -73,10 +73,44 @@ class _AppShellState extends State<AppShell> {
     return StreamBuilder<List<CategoryItem>>(
       stream: _catStream,
       builder: (_, catSnap) {
-        final categories = catSnap.data ?? const <CategoryItem>[];
         return StreamBuilder<List<VocabCard>>(
           stream: _wordStream,
           builder: (_, wordSnap) {
+            if (catSnap.hasError || wordSnap.hasError) {
+              return Scaffold(
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_off_rounded, size: 48),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'ไม่สามารถโหลดข้อมูลจากคลาวด์ได้ชั่วคราว',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: () => setState(_initStreams),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('ลองเชื่อมต่อใหม่'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+            if (wordSnap.connectionState == ConnectionState.waiting &&
+                !wordSnap.hasData) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
+
+            final categories = catSnap.data ?? const <CategoryItem>[];
             final words = wordSnap.data ?? const <VocabCard>[];
             return StreamBuilder<List<ReviewLogEntry>>(
               stream: _logStream,

@@ -337,3 +337,82 @@ class AppCard extends StatelessWidget {
     );
   }
 }
+
+/// 5. Full Thai PDPA Privacy Notice Dialog (Sections 19, 20, 23, 33)
+Future<void> showPdpaPrivacyNotice(BuildContext context) => showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('นโยบายความเป็นส่วนตัว (พ.ร.บ. PDPA)'),
+        content: const SingleChildScrollView(
+          child: Text(
+            'โครงการปริญญานิพนธ์ LexiQuest (มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ)\n\n'
+            '1. ข้อมูลที่จัดเก็บ (มาตรา 23)\n'
+            '• ข้อมูลบัญชี: ชื่อที่แสดง อีเมล อายุ และสถานะความยินยอมผู้ปกครอง (กรณีอายุต่ำกว่า 20 ปี)\n'
+            '• ข้อมูลการเรียนรู้: คลังคำศัพท์ ประวัติการทบทวน FSRS คะแนน Pre-test / Post-test และสถิติการใช้งาน (telemetry)\n\n'
+            '2. วัตถุประสงค์การใช้งาน\n'
+            '• เพื่อจัดตารางทบทวนคำศัพท์เฉพาะบุคคลด้วยอัลกอริทึม FSRS และวิเคราะห์ประสิทธิผลการจดจำคำศัพท์ในงานวิจัย\n'
+            '• ข้อมูลทั้งหมดจะถูกตัดชื่อและอีเมลออก (Anonymized) ก่อนนำเสนอในรายงานวิจัย\n\n'
+            '3. ผู้เยาว์อายุต่ำกว่า 20 ปี (มาตรา 20)\n'
+            '• จำเป็นต้องได้รับความยินยอมจากผู้ปกครองตามกฎหมายก่อนบันทึกข้อมูลวิจัย\n\n'
+            '4. สิทธิ์ของเจ้าของข้อมูล (มาตรา 19 & 33)\n'
+            '• คุณสามารถส่งออกข้อมูลส่วนตัวเป็นไฟล์ CSV หรือถอนความยินยอมและลบบัญชีรวมถึงข้อมูลทั้งหมดอย่างถาวรได้ทุกเมื่อที่หน้า "โปรไฟล์และการตั้งค่า"',
+            style: TextStyle(fontSize: 13, height: 1.45),
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('รับทราบ'),
+          ),
+        ],
+      ),
+    );
+
+/// 6. Mid-Session Back-Navigation Confirmation Guard (prevents accidental exit)
+class SessionExitGuard extends StatelessWidget {
+  const SessionExitGuard({
+    super.key,
+    required this.child,
+    this.isAssessment = false,
+  });
+
+  final Widget child;
+  final bool isAssessment;
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final leave = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(
+                isAssessment
+                    ? 'ออกจากแบบทดสอบกลางคัน?'
+                    : 'ออกจากรอบฝึกฝนนี้?',
+              ),
+              content: Text(
+                isAssessment
+                    ? 'หากออกตอนนี้ ผลแบบทดสอบรอบนี้จะยังไม่ถูกบันทึก คุณต้องการออกหรือไม่?'
+                    : 'ความคืบหน้าและคะแนนในรอบนี้จะยังไม่ถูกบันทึก ต้องการออกหรือไม่?',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: const Text('ทำต่อ'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: const Text('ออกจากรอบนี้'),
+                ),
+              ],
+            ),
+          );
+          if (leave == true && context.mounted) {
+            Navigator.of(context).pop();
+          }
+        },
+        child: child,
+      );
+}

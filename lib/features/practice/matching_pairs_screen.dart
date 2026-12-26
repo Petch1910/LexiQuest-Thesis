@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:fsrs/fsrs.dart' as fsrs;
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
+import 'package:vocab_learning_app/core/widgets/shared_widgets.dart';
 import 'package:vocab_learning_app/data/models.dart';
 import 'package:vocab_learning_app/features/practice/celebration_score_screen.dart';
 import 'package:vocab_learning_app/features/practice/review_session_coordinator.dart';
@@ -140,7 +141,9 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.lexi;
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: widget.coordinator.isAssessment,
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('จับคู่คำศัพท์ (แตะจับคู่ทันที)'),
         actions: [
@@ -240,6 +243,7 @@ class _MatchingPairsScreenState extends State<MatchingPairsScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

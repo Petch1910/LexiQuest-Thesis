@@ -126,7 +126,9 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
     final targetLen = word.term.length;
     final boxSize = targetLen >= 12 ? 24.0 : (targetLen >= 9 ? 28.0 : 34.0);
 
-    return Scaffold(
+    return SessionExitGuard(
+      isAssessment: coord.isAssessment,
+      child: Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: Text('ฝึกฟังและสะกดคำ (${coord.currentIndex + 1}/${coord.total})'),
@@ -375,6 +377,7 @@ class _AudioDictationScreenState extends State<AudioDictationScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
