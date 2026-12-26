@@ -277,7 +277,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.palette_outlined, size: 18),
-                  label: const Text('ทดลองดูตัวอย่างธีมร้านค้าทั้ง 3 รูปแบบ'),
+                  label: const Text('ทดลองดูตัวอย่างธีมร้านค้าทั้งหมด (8 รูปแบบ)'),
                 ),
               ],
             ),

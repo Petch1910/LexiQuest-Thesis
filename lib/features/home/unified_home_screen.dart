@@ -100,8 +100,8 @@ class UnifiedHomeScreen extends StatelessWidget {
     final wrongCount = words.where((w) => w.wrongCount > 0).length;
 
     final isDark = c.brightness == Brightness.dark;
-    final heroStart = isDark ? c.surface : const Color(0xFF1E1B4B);
-    final heroEnd = isDark ? const Color(0xFF1E293B) : const Color(0xFF312E81);
+    final heroStart = c.heroStart;
+    final heroEnd = c.heroEnd;
 
     return SafeArea(
       child: ListView(

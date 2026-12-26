@@ -109,7 +109,7 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.palette_outlined, size: 18),
-                label: const Text('ลองธีมสด'),
+                label: const Text('ดูตัวอย่างธีม'),
               ),
             ],
           ),
@@ -239,6 +239,157 @@ class _RewardShopScreenState extends State<RewardShopScreen> {
                     (item.category == ShopCategory.outfit &&
                         liveProfile.equippedLexiOutfit == item.assetKey);
                 final canAfford = liveProfile.spendablePoints >= item.cost;
+
+                if (item.category == ShopCategory.theme) {
+                  final palette = AppTheme.palette(item.assetKey);
+                  final moodText = palette.brightness == Brightness.dark
+                      ? 'โทนมืด'
+                      : 'โทนสว่าง';
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ThemePreviewScreen(
+                                  uid: widget.uid,
+                                  profile: liveProfile,
+                                  initialThemeId: item.assetKey,
+                                ),
+                              ),
+                            ),
+                            child: ThemePosterPreview(palette: palette),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.nameTh,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: c.canvas,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: c.border),
+                                ),
+                                child: Text(
+                                  moodText,
+                                  style: TextStyle(
+                                    color: c.mutedInk,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (isEquipped) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: c.correctBg,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    'ใช้งานอยู่',
+                                    style: TextStyle(
+                                      color: c.correct,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.descriptionTh,
+                            style: TextStyle(
+                              color: c.mutedInk,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ThemePreviewScreen(
+                                        uid: widget.uid,
+                                        profile: liveProfile,
+                                        initialThemeId: item.assetKey,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.visibility_outlined,
+                                    size: 16,
+                                  ),
+                                  label: const Text(
+                                    'ทดลองดูเต็มจอ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: isOwned
+                                    ? FilledButton.tonal(
+                                        onPressed: isEquipped
+                                            ? null
+                                            : () => _equip(item),
+                                        child: Text(
+                                          isEquipped
+                                              ? 'ใช้งานอยู่'
+                                              : 'ใช้งานธีมนี้',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    : FilledButton(
+                                        onPressed: (isOnline &&
+                                                canAfford &&
+                                                _busyItemId == null)
+                                            ? () => _buy(item, isOnline)
+                                            : null,
+                                        child: Text(
+                                          'แลก ${item.cost} แต้ม',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),

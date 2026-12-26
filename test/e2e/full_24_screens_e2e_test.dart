@@ -287,8 +287,22 @@ void main() {
       '22_theme_preview',
     );
 
-    // Switch live across all 3 shop themes on Screen 22 with 0 exceptions
-    for (final label in const ['Midnight Aurora', 'Sakura Study', 'Matcha Zen']) {
+    // Switch live across all 8 shop themes on Screen 22 with 0 exceptions/overflows
+    for (final label in const [
+      'Midnight Aurora',
+      'Sakura Study',
+      'Matcha Zen',
+      'Ocean Breeze',
+      'Sunset Amber',
+      'Lavender Dream',
+      'Cyber Slate',
+      'Royal Espresso',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'Theme preview $label');

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vocab_learning_app/core/theme/app_theme.dart';
+import 'package:vocab_learning_app/data/models.dart';
 
 double _channel(double c) =>
     c <= 0.03928 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -16,12 +17,24 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('All 6 themes exist and pass WCAG 2.1 contrast thresholds', () {
-    expect(kLexiThemes.length, 6);
+  test('All 11 themes exist, link to shop catalog, and pass WCAG 2.1 contrast', () {
+    expect(kLexiThemes.length, 11);
     expect(kLexiThemes['deep_focus']!.reduceMotion, isTrue);
     expect(kLexiThemes['lumina_daylight']!.isFree, isTrue);
     expect(kLexiThemes['warm_paper']!.isFree, isTrue);
     expect(kLexiThemes['midnight_aurora']!.isFree, isFalse);
+
+    final paidThemes = kLexiThemes.values.where((t) => !t.isFree).toList();
+    expect(paidThemes.length, 8);
+    final shopThemes =
+        kShopCatalog.where((i) => i.category == ShopCategory.theme).toList();
+    expect(shopThemes.length, 8);
+    for (final item in shopThemes) {
+      expect(kLexiThemes.containsKey(item.assetKey), isTrue,
+          reason: '${item.id} missing in kLexiThemes');
+      expect(kLexiThemes[item.assetKey]!.isFree, isFalse,
+          reason: '${item.id} should be paid shop theme');
+    }
 
     for (final entry in kLexiThemes.entries) {
       final id = entry.key;
@@ -38,6 +51,12 @@ void main() {
           reason: '$id muted/canvas');
       expect(_contrast(t.mutedInk, t.surface), greaterThanOrEqualTo(4.5),
           reason: '$id muted/surface');
+
+      // Hero banner white text >= 4.5:1 (AA) on both heroStart and heroEnd
+      expect(_contrast(Colors.white, t.heroStart), greaterThanOrEqualTo(4.5),
+          reason: '$id white/heroStart');
+      expect(_contrast(Colors.white, t.heroEnd), greaterThanOrEqualTo(4.5),
+          reason: '$id white/heroEnd');
 
       // Primary CTA & semantic status >= 4.5:1 (AA)
       expect(_contrast(t.onPrimary, t.primary), greaterThanOrEqualTo(4.5),
